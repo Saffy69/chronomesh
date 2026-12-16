@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+:root {
+  --cm-bg-canvas: #090d16;
+  --cm-bg-panel: #0d1320;
+  --cm-bg-elevated: #121a2b;
+  --cm-border: #1e293b;
+  --cm-border-strong: #334155;
+  --cm-text-primary: #e2e8f0;
+  --cm-text-secondary: #94a3b8;
+  --cm-text-muted: #64748b;
+  --cm-emerald: #10b981;
+  --cm-crimson: #ef4444;
+  --cm-amber: #f59e0b;
+  --cm-violet: #8b5cf6;
+  --cm-slate-pruned: #475569;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background-color: var(--cm-bg-canvas);
+    color: var(--cm-text-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Override React Flow default light controls for the dark observability canvas. */
+.react-flow__controls {
+  background: var(--cm-bg-panel);
+  border: 1px solid var(--cm-border);
+  border-radius: 6px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: var(--cm-bg-panel);
+  border-bottom: 1px solid var(--cm-border);
+  color: var(--cm-text-secondary);
+  fill: currentColor;
+  width: 28px;
+  height: 28px;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--cm-bg-elevated);
+  color: var(--cm-text-primary);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow__attribution {
+  display: none;
+}

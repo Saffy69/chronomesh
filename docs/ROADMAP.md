@@ -15,10 +15,10 @@
 - [x] **Day 1 — Phase 3:** Canonical Pydantic v2 domain & SSE schemas (`StateSnapshot`, `ExecutionNode`, `ChaosFaultConfig`, `OracleScorecard`, `GuardrailPolicy`, `StreamEvent`).
 - [x] **Day 1 — Phase 4:** SQLAlchemy 2.0 async + SQLite-WAL persistence models, DB session manager, and schema `pytest` unit tests.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 1 — Phase 4)**
-- [ ] **Day 1 — Phase 5:** Bootstrap Next.js 15 (`apps/web`) with strict TypeScript, Tailwind CSS, `@xyflow/react`, Zustand, Lucide icons.
-- [ ] **Day 1 — Phase 6:** 1:1 synchronized TypeScript/Zod schemas (`src/lib/schemas.ts`) & typed API client (`src/lib/api.ts`).
-- [ ] **Day 1 — Phase 7:** Dark enterprise observability shell layout (Top Telemetry Bar, Center DAG Canvas slot, Right Inspector Drawer).
-- [ ] **Day 1 — Phase 8:** Day 1 Exit Gate — verify Web ↔ Engine `/healthz`, `pytest` green, `tsc --noEmit` clean, commit progress.
+- [x] **Day 1 — Phase 5:** Bootstrap Next.js 15 (`apps/web`) with strict TypeScript, Tailwind CSS, `@xyflow/react`, Zustand, Lucide icons.
+- [x] **Day 1 — Phase 6:** 1:1 synchronized TypeScript/Zod schemas (`src/lib/schemas.ts`) & typed API client (`src/lib/api.ts`).
+- [x] **Day 1 — Phase 7:** Dark enterprise observability shell layout (Top Telemetry Bar, Center DAG Canvas slot, Right Inspector Drawer).
+- [x] **Day 1 — Phase 8:** Day 1 Exit Gate — verify Web ↔ Engine `/healthz`, `pytest` green, `tsc --noEmit` clean, commit progress.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 1 — Phase 8)**
 
 ---
