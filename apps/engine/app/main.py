@@ -1,0 +1,81 @@
+"""FastAPI entrypoint for the ChronoMesh Time-Travel & Self-Healing Control Plane."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import Settings, get_settings
+from app.db.session import DatabaseManager
+from app.schemas import HealthResponse
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Build and configure the FastAPI control-plane application."""
+    runtime_settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        db_manager = DatabaseManager(runtime_settings.database_url)
+        await db_manager.init_db()
+        app.state.settings = runtime_settings
+        app.state.db = db_manager
+        app.state.started_at = time.monotonic()
+        try:
+            yield
+        finally:
+            await db_manager.dispose()
+
+    app = FastAPI(
+        title=runtime_settings.app_name,
+        version=runtime_settings.app_version,
+        description=(
+            "Active time-travel debugging, parallel counterfactual self-healing, "
+            "and deterministic guardrail synthesis for multi-agent systems."
+        ),
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=runtime_settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/", tags=["system"])
+    async def root(request: Request) -> dict[str, str]:
+        cfg: Settings = request.app.state.settings
+        return {
+            "service": cfg.app_name,
+            "version": cfg.app_version,
+            "health": "/healthz",
+            "docs": "/docs",
+        }
+
+    @app.get("/healthz", response_model=HealthResponse, tags=["system"])
+    async def healthz(request: Request) -> HealthResponse:
+        cfg: Settings = request.app.state.settings
+        db_manager: DatabaseManager = request.app.state.db
+        db_ok, journal_mode = await db_manager.check_health()
+        uptime = max(0.0, time.monotonic() - float(request.app.state.started_at))
+        return HealthResponse(
+            status="ok" if db_ok else "degraded",
+            service=cfg.app_name,
+            version=cfg.app_version,
+            env=cfg.env,
+            db_connected=db_ok,
+            db_journal_mode=journal_mode,
+            deterministic_fallback_enabled=cfg.deterministic_fallback_enabled,
+            uptime_seconds=round(uptime, 3),
+        )
+
+    return app
+
+
+app = create_app()
