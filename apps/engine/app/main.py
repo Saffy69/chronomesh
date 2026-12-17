@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import runs_router, scenarios_router, stream_router
+from app.api import policies_router, runs_router, scenarios_router, stream_router
 from app.config import Settings, get_settings
 from app.core.events import EventBus
 from app.core.healer import SelfHealingCoordinator
@@ -66,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(scenarios_router)
     app.include_router(runs_router)
+    app.include_router(policies_router)
     app.include_router(stream_router)
 
     @app.get("/", tags=["system"])
