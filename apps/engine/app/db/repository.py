@@ -42,8 +42,14 @@ class ControlPlaneRepository:
         chaos_config: ChaosFaultConfig | None = None,
         status: RunStatus = RunStatus.PENDING,
     ) -> RunRecord:
-        """Create and persist a new agent execution run."""
+        """Create and persist a new agent execution run (or update a pre-registered one)."""
         config = chaos_config or ChaosFaultConfig()
+        existing = await self.get_run(run_id)
+        if existing is not None:
+            existing.status = status.value
+            existing.chaos_config_json = config.model_dump_json()
+            await self.session.flush()
+            return existing
         record = RunRecord(
             run_id=run_id,
             scenario_id=scenario_id,
@@ -57,6 +63,18 @@ class ControlPlaneRepository:
     async def get_run(self, run_id: str) -> RunRecord | None:
         """Fetch a run record by identifier."""
         return await self.session.get(RunRecord, run_id)
+
+    async def list_runs(
+        self,
+        *,
+        scenario_id: str | None = None,
+        limit: int = 50,
+    ) -> list[RunRecord]:
+        """List recent runs ordered newest-first."""
+        stmt = select(RunRecord).order_by(RunRecord.created_at.desc()).limit(limit)
+        if scenario_id is not None:
+            stmt = stmt.where(RunRecord.scenario_id == scenario_id)
+        return list((await self.session.execute(stmt)).scalars().all())
 
     async def update_run_summary(
         self,
