@@ -9,7 +9,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import stream_router
 from app.config import Settings, get_settings
+from app.core.events import EventBus
 from app.db.session import DatabaseManager
 from app.schemas import HealthResponse
 
@@ -24,6 +26,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await db_manager.init_db()
         app.state.settings = runtime_settings
         app.state.db = db_manager
+        app.state.event_bus = EventBus()
+        app.state.sse_heartbeat_seconds = 15.0
         app.state.started_at = time.monotonic()
         try:
             yield
@@ -47,6 +51,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    app.include_router(stream_router)
 
     @app.get("/", tags=["system"])
     async def root(request: Request) -> dict[str, str]:
