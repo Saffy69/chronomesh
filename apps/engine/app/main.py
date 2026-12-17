@@ -13,10 +13,44 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import policies_router, runs_router, scenarios_router, stream_router
 from app.config import Settings, get_settings
+from app.core.chaos import ChaosFaultProxy
 from app.core.events import EventBus
 from app.core.healer import SelfHealingCoordinator
+from app.db.repository import ControlPlaneRepository
 from app.db.session import DatabaseManager
-from app.schemas import HealthResponse
+from app.scenarios import get_scenario
+from app.schemas import ChaosFaultConfig, HealthResponse
+
+
+async def _seed_showcase_if_empty(
+    db_manager: DatabaseManager,
+    coordinator: SelfHealingCoordinator,
+    event_bus: EventBus,
+) -> bool:
+    """Seed one rich self-healed FinOps showcase trace when booting on an empty DB."""
+    async with db_manager.session() as session:
+        existing = await ControlPlaneRepository(session).list_runs(limit=1)
+    if existing:
+        return False
+
+    scenario_def = get_scenario("finops_refund")
+    chaos_config = ChaosFaultConfig(enabled_faults=list(scenario_def.default_faults))
+    chaos_proxy = ChaosFaultProxy(chaos_config) if chaos_config.enabled_faults else None
+    workflow = scenario_def.build_workflow(chaos_proxy)
+    breaker = scenario_def.build_breaker()
+    oracle = scenario_def.build_oracle(event_bus)
+
+    await coordinator.execute_run(
+        workflow,
+        initial_memory=dict(scenario_def.default_initial_memory),
+        initial_messages=[dict(msg) for msg in scenario_def.default_initial_messages],
+        chaos_config=chaos_config,
+        breaker=breaker,
+        oracle=oracle,
+        run_id="run_showcase_finops",
+        load_active_policies=False,
+    )
+    return True
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -35,8 +69,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.event_bus = event_bus
         app.state.coordinator = coordinator
         app.state.background_tasks = background_tasks
-        app.state.sse_heartbeat_seconds = 15.0
+        app.state.sse_heartbeat_seconds = runtime_settings.sse_heartbeat_seconds
         app.state.started_at = time.monotonic()
+        if runtime_settings.seed_showcase_on_startup:
+            await _seed_showcase_if_empty(db_manager, coordinator, event_bus)
         try:
             yield
         finally:

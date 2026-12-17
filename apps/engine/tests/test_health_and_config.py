@@ -28,6 +28,7 @@ async def test_healthz_verifies_sqlite_wal_and_cors(tmp_path: Path) -> None:
         env="test",
         database_url=f"sqlite+aiosqlite:///{db_file}",
         cors_origins=["http://localhost:3000"],
+        seed_showcase_on_startup=False,
     )
     app = create_app(settings=settings)
 
@@ -52,3 +53,59 @@ async def test_healthz_verifies_sqlite_wal_and_cors(tmp_path: Path) -> None:
             assert body["db_journal_mode"] == "wal"
             assert body["deterministic_fallback_enabled"] is True
             assert body["uptime_seconds"] >= 0.0
+
+
+@pytest.mark.asyncio
+async def test_showcase_seed_on_fresh_startup_and_idempotency(tmp_path: Path) -> None:
+    """Fresh DB startup seeds one healed FinOps showcase trace + policy idempotently."""
+    db_file = tmp_path / "chronomesh_showcase.db"
+    settings = Settings(
+        env="development",
+        database_url=f"sqlite+aiosqlite:///{db_file}",
+        seed_showcase_on_startup=True,
+    )
+
+    # Boot #1: fresh DB -> seeds showcase trace + active policy
+    app1 = create_app(settings=settings)
+    async with app1.router.lifespan_context(app1):
+        transport = httpx.ASGITransport(app=app1)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            runs_resp = await client.get("/api/v1/runs")
+            assert runs_resp.status_code == 200
+            runs = runs_resp.json()
+            assert len(runs) == 1
+            seeded = runs[0]
+            assert seeded["run_id"] == "run_showcase_finops"
+            assert seeded["scenario_id"] == "finops_refund"
+            assert seeded["status"] == "completed"
+            assert seeded["healed_count"] >= 1
+
+            policies_resp = await client.get("/api/v1/policies?scenario_id=finops_refund")
+            assert policies_resp.status_code == 200
+            policies = policies_resp.json()
+            assert len(policies) >= 1
+            assert any(item["policy"]["enabled"] for item in policies)
+
+    # Boot #2: existing DB -> idempotent (does not duplicate showcase run)
+    app2 = create_app(settings=settings)
+    async with app2.router.lifespan_context(app2):
+        transport = httpx.ASGITransport(app=app2)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            runs_resp = await client.get("/api/v1/runs")
+            assert runs_resp.status_code == 200
+            assert len(runs_resp.json()) == 1
+
+            # Re-run under the exact same schema_drift fault -> 0 retries!
+            rerun_resp = await client.post(
+                "/api/v1/runs",
+                json={
+                    "scenario_id": "finops_refund",
+                    "chaos_config": {"enabled_faults": ["schema_drift"]},
+                    "load_active_policies": True,
+                    "async_mode": False,
+                },
+            )
+            assert rerun_resp.status_code == 200
+            rerun = rerun_resp.json()["run"]
+            assert rerun["status"] == "completed"
+            assert rerun["total_retries"] == 0

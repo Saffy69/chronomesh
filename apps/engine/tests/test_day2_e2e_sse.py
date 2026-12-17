@@ -49,7 +49,10 @@ async def test_e2e_chaos_fault_trips_breaker_persists_snapshot_and_streams_sse(
     tmp_path: Path,
 ) -> None:
     db_file = tmp_path / "day2_e2e.db"
-    settings = Settings(database_url=f"sqlite+aiosqlite:///{db_file}")
+    settings = Settings(
+        database_url=f"sqlite+aiosqlite:///{db_file}",
+        seed_showcase_on_startup=False,
+    )
     app = create_app(settings)
 
     async with app.router.lifespan_context(app):
@@ -171,7 +174,10 @@ async def test_e2e_chaos_fault_trips_breaker_persists_snapshot_and_streams_sse(
 @pytest.mark.asyncio
 async def test_sse_stream_emits_keepalive_ping_and_live_events(tmp_path: Path) -> None:
     db_file = tmp_path / "day2_sse_ping.db"
-    settings = Settings(database_url=f"sqlite+aiosqlite:///{db_file}")
+    settings = Settings(
+        database_url=f"sqlite+aiosqlite:///{db_file}",
+        seed_showcase_on_startup=False,
+    )
     app = create_app(settings)
 
     async with app.router.lifespan_context(app):

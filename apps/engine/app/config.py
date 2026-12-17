@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     step_timeout_seconds: float = Field(default=20.0, gt=0.5)
     sse_heartbeat_seconds: float = Field(default=15.0, gt=1.0)
 
+    # First-visit UX: seed 1 rich self-healed showcase DAG when the database is empty
+    seed_showcase_on_startup: bool = True
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:

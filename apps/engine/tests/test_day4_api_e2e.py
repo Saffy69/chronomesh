@@ -19,7 +19,10 @@ from app.main import create_app
 @asynccontextmanager
 async def _test_client(tmp_path: Path) -> AsyncIterator[tuple[httpx.AsyncClient, Any]]:
     db_path = tmp_path / "chronomesh_api_e2e.db"
-    settings = Settings(database_url=f"sqlite+aiosqlite:///{db_path}")
+    settings = Settings(
+        database_url=f"sqlite+aiosqlite:///{db_path}",
+        seed_showcase_on_startup=False,
+    )
     app = create_app(settings)
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
