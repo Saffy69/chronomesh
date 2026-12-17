@@ -12,6 +12,7 @@ import {
   togglePolicyEnabled,
 } from "@/lib/api";
 import type {
+  ChaosFaultType,
   CreateRunRequest,
   ManualForkRequest,
   ManualForkResponse,
@@ -75,6 +76,7 @@ function formatError(err: unknown): string {
 interface RunStoreState {
   scenarios: ScenarioSummary[];
   selectedScenarioId: string;
+  enabledFaults: ChaosFaultType[];
   runs: RunSummary[];
   activeRunId: string | null;
   runDetail: RunDetailResponse | null;
@@ -93,6 +95,8 @@ interface RunStoreState {
 
   bootstrap: () => Promise<void>;
   selectScenario: (scenarioId: string) => void;
+  toggleFault: (fault: ChaosFaultType) => void;
+  setEnabledFaults: (faults: ChaosFaultType[]) => void;
   selectRun: (runId: string) => Promise<void>;
   hydrateRun: (
     runId: string,
@@ -115,6 +119,7 @@ let latestSnapshotRequestToken = 0;
 export const useRunStore = create<RunStoreState>((set, get) => ({
   scenarios: [],
   selectedScenarioId: "",
+  enabledFaults: [],
   runs: [],
   activeRunId: null,
   runDetail: null,
@@ -147,12 +152,21 @@ export const useRunStore = create<RunStoreState>((set, get) => ({
           ? currentScenarioId
           : (scenarios[0]?.scenario_id ?? "");
 
+      const matchedScenario = scenarios.find(
+        (s) => s.scenario_id === nextScenarioId,
+      );
+      const nextFaults =
+        get().enabledFaults.length > 0
+          ? get().enabledFaults
+          : [...(matchedScenario?.default_faults ?? [])];
+
       const existingRunId = get().activeRunId;
       const initialRunId = existingRunId ?? runs[0]?.run_id ?? null;
 
       set({
         scenarios,
         selectedScenarioId: nextScenarioId,
+        enabledFaults: nextFaults,
         runs,
         policies,
         isLoadingInitial: false,
@@ -170,7 +184,26 @@ export const useRunStore = create<RunStoreState>((set, get) => ({
   },
 
   selectScenario: (scenarioId) => {
-    set({ selectedScenarioId: scenarioId });
+    const matched = get().scenarios.find((s) => s.scenario_id === scenarioId);
+    set({
+      selectedScenarioId: scenarioId,
+      enabledFaults: matched ? [...matched.default_faults] : [],
+    });
+  },
+
+  toggleFault: (fault) => {
+    set((state) => {
+      const exists = state.enabledFaults.includes(fault);
+      return {
+        enabledFaults: exists
+          ? state.enabledFaults.filter((f) => f !== fault)
+          : [...state.enabledFaults, fault],
+      };
+    });
+  },
+
+  setEnabledFaults: (faults) => {
+    set({ enabledFaults: [...faults] });
   },
 
   selectRun: async (runId) => {

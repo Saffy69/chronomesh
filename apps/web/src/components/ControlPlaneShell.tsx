@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChaosControlBar } from "@/components/ChaosControlBar";
 import { ExecutionCanvas } from "@/components/dag/ExecutionCanvas";
 import { InspectorDrawerShell } from "@/components/InspectorDrawerShell";
 import {
@@ -79,6 +80,7 @@ export function ControlPlaneShell() {
         onRefresh={() => void checkHealth()}
         refreshing={refreshing}
       />
+      <ChaosControlBar />
       <main className="flex min-h-0 flex-1 overflow-hidden">
         <ExecutionCanvas />
         <InspectorDrawerShell connection={connection} engineUrl={engineUrl} />
