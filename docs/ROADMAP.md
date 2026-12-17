@@ -43,10 +43,10 @@
 - [x] **Day 3 — Phase 3:** Parallel `asyncio` Counterfactual Fork Runner (`core/forker.py`) with isolated copy-on-write branch state.
 - [x] **Day 3 — Phase 4:** Implement Recovery Strategies **A** (`SchemaAndPayloadAdapter`), **B** (`ModelAndProviderFailover`), and **C** (`ContextSurgeon`).
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 3 — Phase 4)**
-- [ ] **Day 3 — Phase 5:** Deterministic Verification Oracle (`core/oracle.py`: schema check + sandbox dry-run + domain invariants + Pareto cost/latency score).
-- [ ] **Day 3 — Phase 6:** Guardrail Policy Synthesizer & versioned Policy Registry (`core/synthesizer.py` — typed JSON/YAML rules with live toggle).
-- [ ] **Day 3 — Phase 7:** Auto-generated `pytest`/JSON Regression Fixture Exporter for every healed incident.
-- [ ] **Day 3 — Phase 8:** Day 3 Exit Gate — E2E `pytest` proving Fault → 3 Parallel Forks → Oracle Pareto Winner → Hot-Patched Policy + Regression Fixture.
+- [x] **Day 3 — Phase 5:** Deterministic Verification Oracle (`core/oracle.py`: schema check + sandbox dry-run + domain invariants + Pareto cost/latency score).
+- [x] **Day 3 — Phase 6:** Guardrail Policy Synthesizer & versioned Policy Registry (`core/synthesizer.py` — typed JSON/YAML rules with live toggle).
+- [x] **Day 3 — Phase 7:** Auto-generated `pytest`/JSON Regression Fixture Exporter for every healed incident.
+- [x] **Day 3 — Phase 8:** Day 3 Exit Gate — E2E `pytest` proving Fault → 3 Parallel Forks → Oracle Pareto Winner → Hot-Patched Policy + Regression Fixture.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 3 — Phase 8)**
 
 ---
