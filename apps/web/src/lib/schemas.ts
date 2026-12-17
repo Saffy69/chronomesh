@@ -267,3 +267,123 @@ export const HealthResponseSchema = z.object({
   uptime_seconds: z.number().nonnegative(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+export const ScenarioNodeSummarySchema = z.object({
+  node_id: z.string(),
+  label: z.string(),
+  agent_role: z.string(),
+  default_model_id: z.string(),
+});
+export type ScenarioNodeSummary = z.infer<typeof ScenarioNodeSummarySchema>;
+
+export const ScenarioSummarySchema = z.object({
+  scenario_id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  category: z.string(),
+  default_faults: z.array(ChaosFaultTypeSchema),
+  supported_faults: z.array(ChaosFaultTypeSchema),
+  nodes: z.array(ScenarioNodeSummarySchema),
+  default_initial_memory: jsonObjectSchema,
+});
+export type ScenarioSummary = z.infer<typeof ScenarioSummarySchema>;
+
+export const ScenarioSourceResponseSchema = z.object({
+  scenario_id: z.string(),
+  name: z.string(),
+  source_file: z.string(),
+  source_code: z.string(),
+});
+export type ScenarioSourceResponse = z.infer<typeof ScenarioSourceResponseSchema>;
+
+export const CreateRunRequestSchema = z.object({
+  scenario_id: z.string().min(1),
+  chaos_config: ChaosFaultConfigSchema.nullable().optional(),
+  initial_memory: jsonObjectSchema.nullable().optional(),
+  initial_messages: z.array(jsonObjectSchema).nullable().optional(),
+  load_active_policies: z.boolean().default(true),
+  async_mode: z.boolean().default(false),
+});
+export type CreateRunRequest = z.input<typeof CreateRunRequestSchema>;
+
+export const RunSummarySchema = z.object({
+  run_id: z.string(),
+  scenario_id: z.string(),
+  status: RunStatusSchema,
+  chaos_config: ChaosFaultConfigSchema,
+  total_cost_usd: z.number().nonnegative(),
+  total_latency_ms: z.number().nonnegative(),
+  total_retries: z.number().int().nonnegative(),
+  healed_count: z.number().int().nonnegative(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+export type RunSummary = z.infer<typeof RunSummarySchema>;
+
+export const RunDetailResponseSchema = z.object({
+  run: RunSummarySchema,
+  nodes: z.array(ExecutionNodeSchema),
+  snapshots: z.array(StateSnapshotSchema),
+  edges: z.array(ExecutionEdgeSchema),
+  breaker_events: z.array(BreakerEventSchema),
+  scorecards: z.array(OracleScorecardSchema),
+  active_policies: z.array(GuardrailPolicySchema),
+});
+export type RunDetailResponse = z.infer<typeof RunDetailResponseSchema>;
+
+export const SnapshotDiffEntrySchema = z.object({
+  path: z.string(),
+  kind: z.enum(["added", "removed", "changed"]),
+  before: z.unknown(),
+  after: z.unknown(),
+});
+export type SnapshotDiffEntry = z.infer<typeof SnapshotDiffEntrySchema>;
+
+export const SnapshotDetailResponseSchema = z.object({
+  snapshot: StateSnapshotSchema,
+  parent_snapshot_id: z.string().nullable(),
+  memory_diff: z.array(SnapshotDiffEntrySchema),
+});
+export type SnapshotDetailResponse = z.infer<typeof SnapshotDetailResponseSchema>;
+
+export const ManualForkRequestSchema = z.object({
+  source_snapshot_id: z.string().min(1),
+  memory_patch: jsonObjectSchema.default({}),
+  override_model_id: z.string().nullable().optional(),
+  override_system_instruction: z.string().nullable().optional(),
+  branch_label: z.string().min(1).max(64).default("manual-fork"),
+  replay_source_node: z.boolean().default(false),
+  chaos_config: ChaosFaultConfigSchema.nullable().optional(),
+  load_active_policies: z.boolean().default(true),
+});
+export type ManualForkRequest = z.input<typeof ManualForkRequestSchema>;
+
+export const ManualForkResponseSchema = z.object({
+  run_id: z.string(),
+  branch_id: z.string(),
+  source_snapshot_id: z.string(),
+  status: RunStatusSchema,
+  nodes: z.array(ExecutionNodeSchema),
+  snapshots: z.array(StateSnapshotSchema),
+  edges: z.array(ExecutionEdgeSchema),
+  breaker_events: z.array(BreakerEventSchema),
+  telemetry: TelemetryMetricsSchema,
+});
+export type ManualForkResponse = z.infer<typeof ManualForkResponseSchema>;
+
+export const PolicyResponseSchema = z.object({
+  policy: GuardrailPolicySchema,
+  yaml: z.string(),
+  unified_diff: z.string(),
+});
+export type PolicyResponse = z.infer<typeof PolicyResponseSchema>;
+
+export const RegressionExportResponseSchema = z.object({
+  policy_id: z.string(),
+  version: z.number().int().min(1),
+  scenario_id: z.string(),
+  target_node_id: z.string(),
+  fixture: jsonObjectSchema,
+  pytest_code: z.string(),
+});
+export type RegressionExportResponse = z.infer<typeof RegressionExportResponseSchema>;
