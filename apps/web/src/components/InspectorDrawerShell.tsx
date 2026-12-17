@@ -52,7 +52,7 @@ export function InspectorDrawerShell({
   ];
 
   return (
-    <aside className="flex w-[380px] shrink-0 flex-col border-l border-[#1E293B] bg-[#0D1320] lg:w-[440px]">
+    <aside className="flex h-[42vh] w-full shrink-0 flex-col border-t border-[#1E293B] bg-[#0D1320] md:h-auto md:w-[370px] md:border-t-0 md:border-l lg:w-[440px]">
       <div className="flex h-10 shrink-0 items-center border-b border-[#1E293B] px-2">
         {tabs.map((tab) => {
           const active = tab.id === activeTab;

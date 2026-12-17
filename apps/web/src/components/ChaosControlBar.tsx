@@ -58,8 +58,8 @@ const FAULT_CATALOG: readonly FaultMeta[] = [
 function formatScenarioChipLabel(scenario: ScenarioSummary): string {
   const map: Record<string, string> = {
     finops_refund: "FinOps Refund",
-    sre_incident_triage: "SRE Triage",
-    sql_analytics_copilot: "SQL Copilot",
+    sre_triage: "SRE Triage",
+    sql_copilot: "SQL Copilot",
   };
   return map[scenario.scenario_id] ?? scenario.name;
 }

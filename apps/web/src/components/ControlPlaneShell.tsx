@@ -1,6 +1,6 @@
 "use client";
 
-import { Code2, Compass } from "lucide-react";
+import { AlertTriangle, Code2, Compass, RefreshCw, WifiOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChaosControlBar } from "@/components/ChaosControlBar";
 import { ExecutionCanvas } from "@/components/dag/ExecutionCanvas";
@@ -34,6 +34,8 @@ export function ControlPlaneShell() {
 
   const activeRunId = useRunStore((s) => s.activeRunId);
   const activeRunStatus = useRunStore((s) => s.runDetail?.run.status ?? null);
+  const storeError = useRunStore((s) => s.error);
+  const clearError = useRunStore((s) => s.clearError);
   const bootstrap = useRunStore((s) => s.bootstrap);
 
   // Maintain live SSE stream + REST hydration fallback for the active run.
@@ -137,7 +139,56 @@ export function ControlPlaneShell() {
         onClose={() => setTourOpen(false)}
         engineOnline={connection.status === "online"}
       />
-      <main className="flex min-h-0 flex-1 overflow-hidden">
+      {connection.status === "offline" && (
+        <div
+          role="alert"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-red-500/35 bg-red-500/10 px-4 py-1.5 font-mono text-[11px] text-red-200"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <WifiOff className="h-3.5 w-3.5 shrink-0 text-red-400" aria-hidden="true" />
+            <span className="truncate">
+              Engine unreachable at{" "}
+              <span className="text-red-100">{engineUrl}</span> —{" "}
+              {connection.error}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void checkHealth()}
+            disabled={refreshing}
+            className="inline-flex shrink-0 items-center gap-1 rounded border border-red-500/45 bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-100 transition-colors hover:bg-red-500/25 disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            Reconnect
+          </button>
+        </div>
+      )}
+      {storeError && connection.status !== "offline" && (
+        <div
+          role="alert"
+          className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-500/35 bg-amber-500/10 px-4 py-1.5 font-mono text-[11px] text-amber-200"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <AlertTriangle
+              className="h-3.5 w-3.5 shrink-0 text-amber-400"
+              aria-hidden="true"
+            />
+            <span className="truncate">{storeError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={clearError}
+            aria-label="Dismiss error message"
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-amber-300/80 transition-colors hover:bg-amber-500/20 hover:text-amber-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         <ExecutionCanvas />
         <InspectorDrawerShell connection={connection} engineUrl={engineUrl} />
       </main>
