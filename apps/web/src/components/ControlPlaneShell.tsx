@@ -10,6 +10,7 @@ import {
   RunActionButtons,
   RunComparisonStrip,
 } from "@/components/RunExecutionControls";
+import { RunHistoryDropdown } from "@/components/RunHistoryDropdown";
 import { SdkSourceDrawer } from "@/components/SdkSourceDrawer";
 import {
   TelemetryHeader,
@@ -90,6 +91,7 @@ export function ControlPlaneShell() {
         refreshing={refreshing}
         rightActionsSlot={
           <div className="flex items-center gap-1.5">
+            <RunHistoryDropdown />
             <button
               type="button"
               onClick={() => setTourOpen((prev) => !prev)}
