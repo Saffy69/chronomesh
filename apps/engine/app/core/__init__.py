@@ -1,14 +1,38 @@
-"""Core domain engine for ChronoMesh state graphs, branching, and self-healing."""
+"""Core domain engine for ChronoMesh state graphs, breakers, chaos, and streaming."""
 
+from app.core.breaker import (
+    BudgetCeiling,
+    CircuitBreaker,
+    InvariantCheck,
+    InvariantResult,
+    ToolSchemaContract,
+    estimate_context_tokens,
+    tool_call_fingerprint,
+)
+from app.core.chaos import (
+    ChaosFaultProxy,
+    ChaosOutcome,
+    SchemaDriftSpec,
+    generate_poisoned_context,
+)
 from app.core.dag_runner import (
     AsyncNodeHandler,
+    BreakerHook,
     CheckpointHook,
     DAGRunner,
     DAGRunResult,
     NodeContext,
     NodeOutput,
     NodeSpec,
+    NodeStartedHook,
     WorkflowProtocol,
+)
+from app.core.events import (
+    TERMINAL_STREAM_EVENTS,
+    EventBus,
+    RunSubscription,
+    format_sse_frame,
+    make_runner_event_hooks,
 )
 from app.core.snapshot import (
     ClonedState,
@@ -21,19 +45,37 @@ from app.core.snapshot import (
 )
 
 __all__ = [
+    "TERMINAL_STREAM_EVENTS",
     "AsyncNodeHandler",
+    "BreakerHook",
+    "BudgetCeiling",
+    "ChaosFaultProxy",
+    "ChaosOutcome",
     "CheckpointHook",
+    "CircuitBreaker",
     "ClonedState",
     "DAGRunResult",
     "DAGRunner",
+    "EventBus",
+    "InvariantCheck",
+    "InvariantResult",
     "NodeContext",
     "NodeOutput",
     "NodeSpec",
+    "NodeStartedHook",
+    "RunSubscription",
+    "SchemaDriftSpec",
+    "ToolSchemaContract",
     "WorkflowProtocol",
     "build_snapshot",
     "canonical_json",
     "clone_snapshot_state",
     "compute_content_hash",
+    "estimate_context_tokens",
+    "format_sse_frame",
+    "generate_poisoned_context",
+    "make_runner_event_hooks",
     "snapshot_to_execution_node",
+    "tool_call_fingerprint",
     "verify_snapshot_integrity",
 ]
