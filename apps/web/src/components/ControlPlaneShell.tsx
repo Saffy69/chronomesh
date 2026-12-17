@@ -5,6 +5,10 @@ import { ChaosControlBar } from "@/components/ChaosControlBar";
 import { ExecutionCanvas } from "@/components/dag/ExecutionCanvas";
 import { InspectorDrawerShell } from "@/components/InspectorDrawerShell";
 import {
+  RunActionButtons,
+  RunComparisonStrip,
+} from "@/components/RunExecutionControls";
+import {
   TelemetryHeader,
   type EngineConnectionState,
 } from "@/components/TelemetryHeader";
@@ -80,7 +84,14 @@ export function ControlPlaneShell() {
         onRefresh={() => void checkHealth()}
         refreshing={refreshing}
       />
-      <ChaosControlBar />
+      <ChaosControlBar
+        actionsSlot={
+          <RunActionButtons engineOnline={connection.status === "online"} />
+        }
+        comparisonSlot={
+          <RunComparisonStrip engineOnline={connection.status === "online"} />
+        }
+      />
       <main className="flex min-h-0 flex-1 overflow-hidden">
         <ExecutionCanvas />
         <InspectorDrawerShell connection={connection} engineUrl={engineUrl} />
