@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 from uuid import uuid4
 
+from app.core.breaker import CircuitBreaker
 from app.core.snapshot import ClonedState, build_snapshot, clone_snapshot_state
 from app.db.repository import ControlPlaneRepository
 from app.schemas.common import (
@@ -20,12 +21,14 @@ from app.schemas.common import (
     ToolCallRecord,
     ToolResultRecord,
 )
-from app.schemas.healing import ChaosFaultConfig, GuardrailPolicy
+from app.schemas.healing import BreakerEvent, ChaosFaultConfig, GuardrailPolicy
 from app.schemas.snapshot import ExecutionEdge, StateMutationRequest, StateSnapshot
 
 NodeReturnValue = "NodeOutput | Mapping[str, Any] | None"
 AsyncNodeHandler = Callable[["NodeContext"], Awaitable["NodeOutput | Mapping[str, Any] | None"]]
 CheckpointHook = Callable[[StateSnapshot, ExecutionEdge | None], Awaitable[None]]
+NodeStartedHook = Callable[["NodeContext"], Awaitable[None]]
+BreakerHook = Callable[[BreakerEvent, StateSnapshot], Awaitable[None]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,6 +177,7 @@ class DAGRunResult:
     snapshots: list[StateSnapshot]
     edges: list[ExecutionEdge]
     total_telemetry: TelemetryMetrics
+    breaker_events: list[BreakerEvent] = field(default_factory=list)
 
     @property
     def final_snapshot(self) -> StateSnapshot | None:
@@ -197,10 +201,16 @@ class DAGRunner:
         self,
         repository: ControlPlaneRepository,
         *,
+        breaker: CircuitBreaker | None = None,
+        on_node_started: NodeStartedHook | None = None,
         on_checkpoint: CheckpointHook | None = None,
+        on_breaker_tripped: BreakerHook | None = None,
     ) -> None:
         self._repo = repository
+        self._breaker = breaker
+        self._on_node_started = on_node_started
         self._on_checkpoint = on_checkpoint
+        self._on_breaker_tripped = on_breaker_tripped
 
     async def load_ancestor_state(
         self,
@@ -232,6 +242,7 @@ class DAGRunner:
         initial_messages: list[dict[str, Any]] | None = None,
         chaos_config: ChaosFaultConfig | None = None,
         active_policies: list[GuardrailPolicy] | None = None,
+        breaker: CircuitBreaker | None = None,
         branch_id: str = "main",
         branch_kind: BranchKind = BranchKind.MAIN,
         start_node_id: str | None = None,
@@ -266,6 +277,7 @@ class DAGRunner:
             first_edge_label=None,
             override_model_id=None,
             active_policies=list(active_policies or []),
+            breaker=breaker if breaker is not None else self._breaker,
             update_run_record=create_run_record,
             max_steps=max_steps,
         )
@@ -283,6 +295,7 @@ class DAGRunner:
         start_node_id: str | None = None,
         replay_source_node: bool = False,
         active_policies: list[GuardrailPolicy] | None = None,
+        breaker: CircuitBreaker | None = None,
         max_steps: int = 32,
     ) -> DAGRunResult:
         """Branch forward from any historical snapshot without mutating the source state."""
@@ -324,6 +337,7 @@ class DAGRunner:
             first_edge_label=resolved_edge_label,
             override_model_id=mutation.override_model_id if mutation is not None else None,
             active_policies=list(active_policies or []),
+            breaker=breaker if breaker is not None else self._breaker,
             update_run_record=False,
             max_steps=max_steps,
         )
@@ -344,16 +358,20 @@ class DAGRunner:
         first_edge_label: str | None,
         override_model_id: str | None,
         active_policies: list[GuardrailPolicy],
+        breaker: CircuitBreaker | None,
         update_run_record: bool,
         max_steps: int,
     ) -> DAGRunResult:
         snapshots: list[StateSnapshot] = []
         edges: list[ExecutionEdge] = []
+        breaker_events: list[BreakerEvent] = []
         current_node_id: str | None = start_node_id
         current_parent_id = parent_snapshot_id
         step_index = start_step_index
         run_status = RunStatus.COMPLETED
         steps_executed = 0
+        cumulative_cost_usd = 0.0
+        cumulative_latency_ms = 0.0
 
         while current_node_id is not None:
             if steps_executed >= max_steps:
@@ -375,6 +393,9 @@ class DAGRunner:
                 parent_snapshot_id=current_parent_id,
                 active_policies=active_policies,
             )
+
+            if self._on_node_started is not None:
+                await self._on_node_started(ctx)
 
             started = time.perf_counter()
             node_status = NodeStatus.HEALTHY
@@ -438,8 +459,44 @@ class DAGRunner:
                 telemetry=telemetry,
                 error_message=error_message,
             )
+
+            tripped_event: BreakerEvent | None = None
+            if breaker is not None and node_status == NodeStatus.HEALTHY:
+                tripped_event = breaker.evaluate(
+                    snapshot,
+                    history=snapshots,
+                    cumulative_cost_usd=cumulative_cost_usd,
+                    cumulative_latency_ms=cumulative_latency_ms,
+                )
+                if tripped_event is not None:
+                    node_status = NodeStatus.BREAKER_TRIPPED
+                    error_message = tripped_event.diagnostic_summary
+                    # Preserve snapshot_id so the persisted BreakerEvent references it cleanly
+                    # while recomputing the content_hash for the tripped status.
+                    snapshot = build_snapshot(
+                        run_id=run_id,
+                        node_id=spec.node_id,
+                        agent_role=spec.agent_role,
+                        step_index=step_index,
+                        messages=working_messages,
+                        memory_state=working_memory,
+                        parent_snapshot_id=current_parent_id,
+                        branch_id=branch_id,
+                        branch_kind=branch_kind,
+                        model_id=effective_model,
+                        status=node_status,
+                        tool_call=ctx.tool_call,
+                        tool_result=ctx.tool_result,
+                        telemetry=telemetry,
+                        error_message=error_message,
+                        snapshot_id=snapshot.snapshot_id,
+                        created_at=snapshot.created_at,
+                    )
+
             await self._repo.save_snapshot(snapshot)
             snapshots.append(snapshot)
+            cumulative_cost_usd += telemetry.cost_usd
+            cumulative_latency_ms += telemetry.latency_ms
 
             edge: ExecutionEdge | None = None
             if current_parent_id is not None:
@@ -457,6 +514,12 @@ class DAGRunner:
 
             if self._on_checkpoint is not None:
                 await self._on_checkpoint(snapshot, edge)
+
+            if tripped_event is not None:
+                await self._repo.save_breaker_event(tripped_event)
+                breaker_events.append(tripped_event)
+                if self._on_breaker_tripped is not None:
+                    await self._on_breaker_tripped(tripped_event, snapshot)
 
             current_parent_id = snapshot.snapshot_id
             step_index += 1
@@ -491,4 +554,5 @@ class DAGRunner:
             snapshots=snapshots,
             edges=edges,
             total_telemetry=total_telemetry,
+            breaker_events=breaker_events,
         )
