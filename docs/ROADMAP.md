@@ -80,10 +80,10 @@
 ---
 
 ## Day 6: Chaos Control Bar, ROI Telemetry, Judge Tour & Production Build Gate
-- [ ] **Day 6 — Phase 1:** Scenario Selector + 1-Click **Chaos Fault Injection Bar** (*Schema Drift*, *HTTP 429 Storm*, *Context Poisoning*, *Idempotency Race*).
-- [ ] **Day 6 — Phase 2:** **Execute Run** + **Re-Run (Verify Self-Healing)** controls with automatic Run #1 vs Run #2 telemetry comparison.
-- [ ] **Day 6 — Phase 3:** **Top Telemetry ROI Bar** (live delta badges: *Retries Saved*, *Latency Reduction %*, *Token Cost Saved %*, *Active Policies*).
-- [ ] **Day 6 — Phase 4:** **"Inspect `@mesh.node` Python SDK"** slide-over source viewer showing the real Python decorator code behind each scenario.
+- [x] **Day 6 — Phase 1:** Scenario Selector + 1-Click **Chaos Fault Injection Bar** (*Schema Drift*, *HTTP 429 Storm*, *Context Poisoning*, *Idempotency Race*).
+- [x] **Day 6 — Phase 2:** **Execute Run** + **Re-Run (Verify Self-Healing)** controls with automatic Run #1 vs Run #2 telemetry comparison.
+- [x] **Day 6 — Phase 3:** **Top Telemetry ROI Bar** (live delta badges: *Retries Saved*, *Latency Reduction %*, *Token Cost Saved %*, *Active Policies*).
+- [x] **Day 6 — Phase 4:** **"Inspect `@mesh.node` Python SDK"** slide-over source viewer showing the real Python decorator code behind each scenario.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 6 — Phase 4)**
 - [ ] **Day 6 — Phase 5:** **60-Second Interactive Judge Guided Tour** banner (4 clickable steps: *Fault → Fork → Hot-Patch → 0-Retry Re-Run*).
 - [ ] **Day 6 — Phase 6:** Run History selector + pre-seeded showcase trace so first-time visitors see a rich branching DAG immediately on page load.
