@@ -71,10 +71,10 @@
 - [x] **Day 5 — Phase 3:** Custom React Flow Node cards (`Healthy` emerald, `Breaker Tripped` crimson pulse, `Counterfactual Fork` amber, `Promoted`/`Rejected` badges).
 - [x] **Day 5 — Phase 4:** Custom animated React Flow Edges (live stream pulse, dashed time-travel rewind arc, promoted merge line, muted pruned branch).
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 5 — Phase 4)**
-- [ ] **Day 5 — Phase 5:** Inspector Tab 1 — **State Time-Machine & Side-by-Side JSON Diff Viewer** (with SHA-256 content hash badge).
-- [ ] **Day 5 — Phase 6:** Interactive **"Edit State JSON & Fork From Here"** editor wired live to `POST /runs/{id}/fork` + SSE replay.
-- [ ] **Day 5 — Phase 7:** Inspector Tab 2 — **Deterministic Oracle Scorecard** (check-by-check pass/fail matrix, latency ms, USD cost, Pareto score).
-- [ ] **Day 5 — Phase 8:** Inspector Tab 3 — **Hot-Patched Guardrail Policy Diff & Live Enable/Disable Switch** + regression test preview.
+- [x] **Day 5 — Phase 5:** Inspector Tab 1 — **State Time-Machine & Side-by-Side JSON Diff Viewer** (with SHA-256 content hash badge).
+- [x] **Day 5 — Phase 6:** Interactive **"Edit State JSON & Fork From Here"** editor wired live to `POST /runs/{id}/fork` + SSE replay.
+- [x] **Day 5 — Phase 7:** Inspector Tab 2 — **Deterministic Oracle Scorecard** (check-by-check pass/fail matrix, latency ms, USD cost, Pareto score).
+- [x] **Day 5 — Phase 8:** Inspector Tab 3 — **Hot-Patched Guardrail Policy Diff & Live Enable/Disable Switch** + regression test preview.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 5 — Phase 8)**
 
 ---
