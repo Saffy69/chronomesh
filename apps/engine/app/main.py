@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import stream_router
+from app.api import runs_router, scenarios_router, stream_router
 from app.config import Settings, get_settings
 from app.core.events import EventBus
+from app.core.healer import SelfHealingCoordinator
 from app.db.session import DatabaseManager
 from app.schemas import HealthResponse
 
@@ -24,14 +27,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db_manager = DatabaseManager(runtime_settings.database_url)
         await db_manager.init_db()
+        event_bus = EventBus()
+        coordinator = SelfHealingCoordinator(db_manager, event_bus=event_bus)
+        background_tasks: set[asyncio.Task[Any]] = set()
         app.state.settings = runtime_settings
         app.state.db = db_manager
-        app.state.event_bus = EventBus()
+        app.state.event_bus = event_bus
+        app.state.coordinator = coordinator
+        app.state.background_tasks = background_tasks
         app.state.sse_heartbeat_seconds = 15.0
         app.state.started_at = time.monotonic()
         try:
             yield
         finally:
+            for task in list(background_tasks):
+                task.cancel()
+            if background_tasks:
+                await asyncio.gather(*background_tasks, return_exceptions=True)
             await db_manager.dispose()
 
     app = FastAPI(
@@ -52,6 +64,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
+    app.include_router(scenarios_router)
+    app.include_router(runs_router)
     app.include_router(stream_router)
 
     @app.get("/", tags=["system"])
