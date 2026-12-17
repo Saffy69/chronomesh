@@ -52,10 +52,10 @@
 ---
 
 ## Day 4: 3 Enterprise Multi-Agent Workloads & Developer Time-Travel API
-- [ ] **Day 4 — Phase 1:** Scenario #1 — **FinOps Refund Swarm** (`amount` vs `amount_cents` schema drift + double-refund idempotency guard).
-- [ ] **Day 4 — Phase 2:** Scenario #2 — **SRE Incident Triage Swarm** (HTTP 429 storm + 40K-token poisoned log context compaction).
-- [ ] **Day 4 — Phase 3:** Scenario #3 — **Read-Only SQL Analytics Copilot** (unsafe/hallucinated column interception + schema-alias guardrail).
-- [ ] **Day 4 — Phase 4:** `pytest` 2-Run Self-Healing Proof across all 3 scenarios (*Run #1 heals via fork; Run #2 passes in 0 retries & >80% lower cost*).
+- [x] **Day 4 — Phase 1:** Scenario #1 — **FinOps Refund Swarm** (`amount` vs `amount_cents` schema drift + double-refund idempotency guard).
+- [x] **Day 4 — Phase 2:** Scenario #2 — **SRE Incident Triage Swarm** (HTTP 429 storm + 40K-token poisoned log context compaction).
+- [x] **Day 4 — Phase 3:** Scenario #3 — **Read-Only SQL Analytics Copilot** (unsafe/hallucinated column interception + schema-alias guardrail).
+- [x] **Day 4 — Phase 4:** `pytest` 2-Run Self-Healing Proof across all 3 scenarios (*Run #1 heals via fork; Run #2 passes in 0 retries & >80% lower cost*).
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 4 — Phase 4)**
 - [ ] **Day 4 — Phase 5:** Scenarios & Runs REST API (`GET /scenarios`, `POST /runs`, `GET /runs/{id}` full DAG tree & telemetry summary).
 - [ ] **Day 4 — Phase 6:** Interactive Developer Time-Travel Endpoint (`POST /runs/{id}/fork` — edit historical snapshot JSON/model/prompt & replay forward).
