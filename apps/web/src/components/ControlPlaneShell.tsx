@@ -1,5 +1,6 @@
 "use client";
 
+import { Code2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChaosControlBar } from "@/components/ChaosControlBar";
 import { ExecutionCanvas } from "@/components/dag/ExecutionCanvas";
@@ -8,6 +9,7 @@ import {
   RunActionButtons,
   RunComparisonStrip,
 } from "@/components/RunExecutionControls";
+import { SdkSourceDrawer } from "@/components/SdkSourceDrawer";
 import {
   TelemetryHeader,
   type EngineConnectionState,
@@ -23,6 +25,7 @@ export function ControlPlaneShell() {
     status: "connecting",
   });
   const [refreshing, setRefreshing] = useState(false);
+  const [sdkDrawerOpen, setSdkDrawerOpen] = useState(false);
   const bootstrappedRef = useRef(false);
   const engineUrl = getEngineBaseUrl();
 
@@ -83,6 +86,17 @@ export function ControlPlaneShell() {
         engineUrl={engineUrl}
         onRefresh={() => void checkHealth()}
         refreshing={refreshing}
+        rightActionsSlot={
+          <button
+            type="button"
+            onClick={() => setSdkDrawerOpen(true)}
+            title="Inspect the real @mesh.node Python SDK source code behind each scenario"
+            className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#090D16] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-emerald-500/40 hover:bg-[#121A2B] hover:text-emerald-200"
+          >
+            <Code2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+            <span className="hidden sm:inline">@mesh.node SDK</span>
+          </button>
+        }
       />
       <ChaosControlBar
         actionsSlot={
@@ -96,6 +110,10 @@ export function ControlPlaneShell() {
         <ExecutionCanvas />
         <InspectorDrawerShell connection={connection} engineUrl={engineUrl} />
       </main>
+      <SdkSourceDrawer
+        open={sdkDrawerOpen}
+        onClose={() => setSdkDrawerOpen(false)}
+      />
     </div>
   );
 }
