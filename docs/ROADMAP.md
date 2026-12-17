@@ -38,10 +38,10 @@
 ---
 
 ## Day 3: Counterfactual Fork Runner, Deterministic Oracle & Policy Hot-Patcher
-- [ ] **Day 3 — Phase 1:** Multi-model LLM adapter (primary live model + failover provider + deterministic recorded-fixture resilience mode).
-- [ ] **Day 3 — Phase 2:** Root-Cause Triage analyzer mapping breaker fault signals to optimal rewind depth $S_{t-k}$ and candidate strategies.
-- [ ] **Day 3 — Phase 3:** Parallel `asyncio` Counterfactual Fork Runner (`core/forker.py`) with isolated copy-on-write branch state.
-- [ ] **Day 3 — Phase 4:** Implement Recovery Strategies **A** (`SchemaAndPayloadAdapter`), **B** (`ModelAndProviderFailover`), and **C** (`ContextSurgeon`).
+- [x] **Day 3 — Phase 1:** Multi-model LLM adapter (primary live model + failover provider + deterministic recorded-fixture resilience mode).
+- [x] **Day 3 — Phase 2:** Root-Cause Triage analyzer mapping breaker fault signals to optimal rewind depth $S_{t-k}$ and candidate strategies.
+- [x] **Day 3 — Phase 3:** Parallel `asyncio` Counterfactual Fork Runner (`core/forker.py`) with isolated copy-on-write branch state.
+- [x] **Day 3 — Phase 4:** Implement Recovery Strategies **A** (`SchemaAndPayloadAdapter`), **B** (`ModelAndProviderFailover`), and **C** (`ContextSurgeon`).
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 3 — Phase 4)**
 - [ ] **Day 3 — Phase 5:** Deterministic Verification Oracle (`core/oracle.py`: schema check + sandbox dry-run + domain invariants + Pareto cost/latency score).
 - [ ] **Day 3 — Phase 6:** Guardrail Policy Synthesizer & versioned Policy Registry (`core/synthesizer.py` — typed JSON/YAML rules with live toggle).
