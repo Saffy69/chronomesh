@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import type { EngineConnectionState } from "@/components/TelemetryHeader";
 import { ManualForkEditor } from "@/components/inspector/ManualForkEditor";
 import { OracleScorecardTab } from "@/components/inspector/OracleScorecardTab";
 import { PolicyDiffTab } from "@/components/inspector/PolicyDiffTab";
 import { StateDiffTab } from "@/components/inspector/StateDiffTab";
-import { useRunStore } from "@/store/useRunStore";
-
-type InspectorTab = "state" | "oracle" | "policies";
+import { useRunStore, type InspectorTab } from "@/store/useRunStore";
 
 interface InspectorDrawerShellProps {
   connection: EngineConnectionState;
@@ -19,7 +16,8 @@ export function InspectorDrawerShell({
   connection,
   engineUrl,
 }: InspectorDrawerShellProps) {
-  const [activeTab, setActiveTab] = useState<InspectorTab>("state");
+  const activeTab = useRunStore((s) => s.activeInspectorTab);
+  const setActiveTab = useRunStore((s) => s.setActiveInspectorTab);
   const runDetail = useRunStore((s) => s.runDetail);
   const policies = useRunStore((s) => s.policies);
   const selectedScenarioId = useRunStore((s) => s.selectedScenarioId);

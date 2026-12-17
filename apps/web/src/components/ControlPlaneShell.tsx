@@ -1,10 +1,11 @@
 "use client";
 
-import { Code2 } from "lucide-react";
+import { Code2, Compass } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChaosControlBar } from "@/components/ChaosControlBar";
 import { ExecutionCanvas } from "@/components/dag/ExecutionCanvas";
 import { InspectorDrawerShell } from "@/components/InspectorDrawerShell";
+import { JudgeTourBanner } from "@/components/JudgeTourBanner";
 import {
   RunActionButtons,
   RunComparisonStrip,
@@ -26,6 +27,7 @@ export function ControlPlaneShell() {
   });
   const [refreshing, setRefreshing] = useState(false);
   const [sdkDrawerOpen, setSdkDrawerOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(true);
   const bootstrappedRef = useRef(false);
   const engineUrl = getEngineBaseUrl();
 
@@ -87,15 +89,37 @@ export function ControlPlaneShell() {
         onRefresh={() => void checkHealth()}
         refreshing={refreshing}
         rightActionsSlot={
-          <button
-            type="button"
-            onClick={() => setSdkDrawerOpen(true)}
-            title="Inspect the real @mesh.node Python SDK source code behind each scenario"
-            className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#090D16] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-emerald-500/40 hover:bg-[#121A2B] hover:text-emerald-200"
-          >
-            <Code2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-            <span className="hidden sm:inline">@mesh.node SDK</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTourOpen((prev) => !prev)}
+              aria-pressed={tourOpen}
+              title="Toggle the 60-Second Interactive Judge Guided Tour"
+              className={`flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[11px] transition-colors ${
+                tourOpen
+                  ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-200"
+                  : "border-[#1E293B] bg-[#090D16] text-slate-300 hover:border-[#334155] hover:bg-[#121A2B]"
+              }`}
+            >
+              <Compass
+                className="h-3.5 w-3.5 text-emerald-400"
+                aria-hidden="true"
+              />
+              <span className="hidden md:inline">60s Tour</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSdkDrawerOpen(true)}
+              title="Inspect the real @mesh.node Python SDK source code behind each scenario"
+              className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#090D16] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-emerald-500/40 hover:bg-[#121A2B] hover:text-emerald-200"
+            >
+              <Code2
+                className="h-3.5 w-3.5 text-emerald-400"
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">@mesh.node SDK</span>
+            </button>
+          </div>
         }
       />
       <ChaosControlBar
@@ -105,6 +129,11 @@ export function ControlPlaneShell() {
         comparisonSlot={
           <RunComparisonStrip engineOnline={connection.status === "online"} />
         }
+      />
+      <JudgeTourBanner
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        engineOnline={connection.status === "online"}
       />
       <main className="flex min-h-0 flex-1 overflow-hidden">
         <ExecutionCanvas />

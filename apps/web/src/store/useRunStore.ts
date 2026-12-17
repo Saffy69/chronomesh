@@ -33,6 +33,8 @@ export type StreamStatus =
   | "closed"
   | "error";
 
+export type InspectorTab = "state" | "oracle" | "policies";
+
 export interface ActiveNodeHint {
   nodeId: string;
   branchId: string;
@@ -82,6 +84,7 @@ interface RunStoreState {
   runDetail: RunDetailResponse | null;
   selectedSnapshotId: string | null;
   selectedSnapshotDetail: SnapshotDetailResponse | null;
+  activeInspectorTab: InspectorTab;
   policies: PolicyResponse[];
   streamStatus: StreamStatus;
   liveEvents: StreamEvent[];
@@ -104,6 +107,7 @@ interface RunStoreState {
   ) => Promise<RunDetailResponse | null>;
   launchRun: (request: CreateRunRequest) => Promise<RunDetailResponse | null>;
   selectSnapshot: (snapshotId: string | null) => Promise<void>;
+  setActiveInspectorTab: (tab: InspectorTab) => void;
   forkFromSnapshot: (
     request: ManualForkRequest,
   ) => Promise<ManualForkResponse | null>;
@@ -125,6 +129,7 @@ export const useRunStore = create<RunStoreState>((set, get) => ({
   runDetail: null,
   selectedSnapshotId: null,
   selectedSnapshotDetail: null,
+  activeInspectorTab: "state",
   policies: [],
   streamStatus: "idle",
   liveEvents: [],
@@ -328,6 +333,10 @@ export const useRunStore = create<RunStoreState>((set, get) => ({
         error: formatError(err),
       });
     }
+  },
+
+  setActiveInspectorTab: (tab) => {
+    set({ activeInspectorTab: tab });
   },
 
   forkFromSnapshot: async (request) => {
