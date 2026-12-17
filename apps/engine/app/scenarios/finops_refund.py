@@ -108,11 +108,11 @@ def build_finops_refund_workflow(
 
     @mesh.node("intake_claim", role="Claims Intake Agent")
     async def intake_claim(ctx: NodeContext) -> NodeOutput:
-        order_id = str(ctx.memory.get("order_id", "ord_98421"))
-        customer_id = str(ctx.memory.get("customer_id", "cust_4409"))
-        amount = ctx.memory.get("amount", 49.95)
-        currency = str(ctx.memory.get("currency", "usd")).lower()
-        reason = str(ctx.memory.get("reason", "duplicate_charge"))
+        order_id = str(ctx.memory_state.get("order_id", "ord_98421"))
+        customer_id = str(ctx.memory_state.get("customer_id", "cust_4409"))
+        amount = ctx.memory_state.get("amount", 49.95)
+        currency = str(ctx.memory_state.get("currency", "usd")).lower()
+        reason = str(ctx.memory_state.get("reason", "duplicate_charge"))
 
         ctx.record_usage(input_tokens=180, output_tokens=64, latency_ms=24.0)
         return NodeOutput(
@@ -124,7 +124,7 @@ def build_finops_refund_workflow(
                 "reason": reason,
                 "claim_status": "normalized",
             },
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (
@@ -137,13 +137,13 @@ def build_finops_refund_workflow(
 
     @mesh.node("verify_ledger", role="Ledger Auditor")
     async def verify_ledger(ctx: NodeContext) -> NodeOutput:
-        order_id = str(ctx.memory["order_id"])
+        order_id = str(ctx.memory_state["order_id"])
         ledger_row = _MOCK_LEDGER.get(
             order_id,
             {
-                "customer_id": ctx.memory.get("customer_id", "cust_0000"),
-                "original_amount_cents": _coerce_to_cents(ctx.memory.get("amount", 49.95)),
-                "currency": str(ctx.memory.get("currency", "usd")),
+                "customer_id": ctx.memory_state.get("customer_id", "cust_0000"),
+                "original_amount_cents": _coerce_to_cents(ctx.memory_state.get("amount", 49.95)),
+                "currency": str(ctx.memory_state.get("currency", "usd")),
                 "eligible": True,
                 "tier": "standard",
             },
@@ -167,7 +167,7 @@ def build_finops_refund_workflow(
                 payload=dict(ledger_row),
                 latency_ms=12.4,
             ),
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (
@@ -180,9 +180,9 @@ def build_finops_refund_workflow(
 
     @mesh.node("execute_refund", role="Payments Executor")
     async def execute_refund(ctx: NodeContext) -> NodeOutput:
-        order_id = str(ctx.memory["order_id"])
-        currency = str(ctx.memory.get("currency", "usd")).lower()
-        raw_amount = ctx.memory.get("amount", 49.95)
+        order_id = str(ctx.memory_state["order_id"])
+        currency = str(ctx.memory_state.get("currency", "usd")).lower()
+        raw_amount = ctx.memory_state.get("amount", 49.95)
 
         adapter_policy = find_active_policy(ctx, PolicyType.PRE_TOOL_ADAPTER)
         idem_policy = find_active_policy(ctx, PolicyType.IDEMPOTENCY_GUARD)
@@ -193,15 +193,15 @@ def build_finops_refund_workflow(
         }
 
         # Apply PRE_TOOL_ADAPTER deterministically if present (or if fork patched amount_cents).
-        if "amount_cents" in ctx.memory and isinstance(ctx.memory["amount_cents"], int):
-            payload_args["amount_cents"] = ctx.memory["amount_cents"]
+        if "amount_cents" in ctx.memory_state and isinstance(ctx.memory_state["amount_cents"], int):
+            payload_args["amount_cents"] = ctx.memory_state["amount_cents"]
         elif adapter_policy is not None:
             payload_args["amount_cents"] = _coerce_to_cents(raw_amount)
         else:
             payload_args["amount"] = raw_amount
 
-        if "idempotency_key" in ctx.memory and ctx.memory["idempotency_key"]:
-            payload_args["idempotency_key"] = str(ctx.memory["idempotency_key"])
+        if "idempotency_key" in ctx.memory_state and ctx.memory_state["idempotency_key"]:
+            payload_args["idempotency_key"] = str(ctx.memory_state["idempotency_key"])
         elif idem_policy is not None:
             payload_args["idempotency_key"] = _deterministic_idempotency_key(ctx.run_id, order_id)
 
@@ -231,7 +231,7 @@ def build_finops_refund_workflow(
                 memory_updates={"refund_status": "failed"},
                 tool_call=tool_call,
                 tool_result=chaos_outcome.tool_result,
-                messages_to_append=[
+                messages_append=[
                     {
                         "role": "assistant",
                         "content": (
@@ -274,7 +274,7 @@ def build_finops_refund_workflow(
                 payload=result_payload,
                 latency_ms=22.5,
             ),
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (
@@ -287,9 +287,9 @@ def build_finops_refund_workflow(
 
     @mesh.node("notify_customer", role="Customer Comms Agent")
     async def notify_customer(ctx: NodeContext) -> NodeOutput:
-        refund_id = str(ctx.memory.get("refund_id", "unknown"))
-        amount_cents = int(ctx.memory.get("amount_cents", 0))
-        customer_id = str(ctx.memory.get("customer_id", "cust_4409"))
+        refund_id = str(ctx.memory_state.get("refund_id", "unknown"))
+        amount_cents = int(ctx.memory_state.get("amount_cents", 0))
+        customer_id = str(ctx.memory_state.get("customer_id", "cust_4409"))
         dollars = amount_cents / 100.0
 
         ctx.record_usage(input_tokens=150, output_tokens=56, latency_ms=19.0)
@@ -298,7 +298,7 @@ def build_finops_refund_workflow(
                 "notification_sent": True,
                 "receipt_summary": f"Refund {refund_id} of ${dollars:.2f} issued to {customer_id}.",
             },
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": f"Sent receipt for {refund_id} (${dollars:.2f}) to {customer_id}.",

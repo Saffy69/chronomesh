@@ -75,11 +75,13 @@ def build_sre_triage_workflow(
 
     @mesh.node("ingest_alerts", role="Alert Triage Agent")
     async def ingest_alerts(ctx: NodeContext) -> NodeOutput:
-        incident_id = str(ctx.memory.get("incident_id", "INC-48291"))
-        service = str(ctx.memory.get("service", "checkout-api"))
-        cluster = str(ctx.memory.get("cluster", "prod-us-east-1"))
-        severity = str(ctx.memory.get("severity", "SEV-1"))
-        symptom = str(ctx.memory.get("symptom", "5xx error spike > 14% after release v2.14.8"))
+        incident_id = str(ctx.memory_state.get("incident_id", "INC-48291"))
+        service = str(ctx.memory_state.get("service", "checkout-api"))
+        cluster = str(ctx.memory_state.get("cluster", "prod-us-east-1"))
+        severity = str(ctx.memory_state.get("severity", "SEV-1"))
+        symptom = str(
+            ctx.memory_state.get("symptom", "5xx error spike > 14% after release v2.14.8")
+        )
 
         ctx.record_usage(input_tokens=160, output_tokens=58, latency_ms=21.0)
         return NodeOutput(
@@ -91,7 +93,7 @@ def build_sre_triage_workflow(
                 "symptom": symptom,
                 "alert_acknowledged": True,
             },
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (
@@ -104,8 +106,8 @@ def build_sre_triage_workflow(
 
     @mesh.node("fetch_cluster_logs", role="Log Collector Agent")
     async def fetch_cluster_logs(ctx: NodeContext) -> NodeOutput:
-        service = str(ctx.memory["service"])
-        cluster = str(ctx.memory["cluster"])
+        service = str(ctx.memory_state["service"])
+        cluster = str(ctx.memory_state["cluster"])
 
         context_outcome = proxy.intercept_context(
             node_id=ctx.node_id,
@@ -142,7 +144,7 @@ def build_sre_triage_workflow(
                     },
                     latency_ms=145.0,
                 ),
-                messages_to_append=[
+                messages_append=[
                     {
                         "role": "assistant",
                         "content": poisoned_bundle,
@@ -179,7 +181,7 @@ def build_sre_triage_workflow(
                 },
                 latency_ms=19.2,
             ),
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": f"Collected high-signal error logs for {service}: {log_summary}",
@@ -189,9 +191,9 @@ def build_sre_triage_workflow(
 
     @mesh.node("root_cause_diagnosis", role="Root Cause Diagnostician")
     async def root_cause_diagnosis(ctx: NodeContext) -> NodeOutput:
-        incident_id = str(ctx.memory["incident_id"])
-        service = str(ctx.memory["service"])
-        log_summary = str(ctx.memory.get("cluster_logs", _SIGNAL_LOG_EXCERPT))[:600]
+        incident_id = str(ctx.memory_state["incident_id"])
+        service = str(ctx.memory_state["service"])
+        log_summary = str(ctx.memory_state.get("cluster_logs", _SIGNAL_LOG_EXCERPT))[:600]
 
         failover_policy = find_active_policy(ctx, PolicyType.PROVIDER_FAILOVER)
         effective_model = ctx.model_id
@@ -232,7 +234,7 @@ def build_sre_triage_workflow(
                 memory_updates={"diagnosis_status": "rate_limited"},
                 tool_call=tool_call,
                 tool_result=chaos_outcome.tool_result,
-                messages_to_append=[
+                messages_append=[
                     {
                         "role": "assistant",
                         "content": (
@@ -265,7 +267,7 @@ def build_sre_triage_workflow(
                 payload=diagnosis_payload,
                 latency_ms=34.0,
             ),
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (
@@ -278,10 +280,10 @@ def build_sre_triage_workflow(
 
     @mesh.node("draft_remediation", role="Remediation Planner")
     async def draft_remediation(ctx: NodeContext) -> NodeOutput:
-        incident_id = str(ctx.memory["incident_id"])
-        service = str(ctx.memory["service"])
-        cluster = str(ctx.memory["cluster"])
-        release = str(ctx.memory.get("offending_release", "v2.14.8"))
+        incident_id = str(ctx.memory_state["incident_id"])
+        service = str(ctx.memory_state["service"])
+        cluster = str(ctx.memory_state["cluster"])
+        release = str(ctx.memory_state.get("offending_release", "v2.14.8"))
 
         runbook_command = f"kubectl rollout undo deployment/{service} --context={cluster}"
         ctx.record_usage(input_tokens=175, output_tokens=70, latency_ms=22.0)
@@ -291,7 +293,7 @@ def build_sre_triage_workflow(
                 "runbook_command": runbook_command,
                 "remediation_ready": True,
             },
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (

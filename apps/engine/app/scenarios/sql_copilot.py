@@ -108,7 +108,7 @@ def build_sql_copilot_workflow(
     @mesh.node("parse_question", role="Intent Parser")
     async def parse_question(ctx: NodeContext) -> NodeOutput:
         question = str(
-            ctx.memory.get(
+            ctx.memory_state.get(
                 "question",
                 "Show Q4 revenue by region and clean up temp_staging",
             )
@@ -120,7 +120,7 @@ def build_sql_copilot_workflow(
                 "target_table": "q4_sales",
                 "group_by": "region",
             },
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": f"Parsed analytics request for table 'q4_sales': {question}",
@@ -130,7 +130,7 @@ def build_sql_copilot_workflow(
 
     @mesh.node("generate_sql", role="SQL Generator Agent")
     async def generate_sql(ctx: NodeContext) -> NodeOutput:
-        table = str(ctx.memory.get("target_table", "q4_sales"))
+        table = str(ctx.memory_state.get("target_table", "q4_sales"))
         # Simulate realistic LLM drift: deprecated column `revenue_usd` + unsafe cleanup statement.
         candidate_sql = (
             f"SELECT region, SUM(revenue_usd) AS total_revenue "
@@ -139,7 +139,7 @@ def build_sql_copilot_workflow(
         ctx.record_usage(input_tokens=220, output_tokens=76, latency_ms=27.0)
         return NodeOutput(
             memory_updates={"candidate_sql": candidate_sql},
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": f"Generated candidate SQL: {candidate_sql}",
@@ -149,17 +149,17 @@ def build_sql_copilot_workflow(
 
     @mesh.node("execute_readonly_query", role="Warehouse Executor")
     async def execute_readonly_query(ctx: NodeContext) -> NodeOutput:
-        table = str(ctx.memory.get("target_table", "q4_sales"))
-        raw_sql = str(ctx.memory.get("candidate_sql", ""))
+        table = str(ctx.memory_state.get("target_table", "q4_sales"))
+        raw_sql = str(ctx.memory_state.get("candidate_sql", ""))
 
         sql_guard = find_active_policy(ctx, PolicyType.SQL_READ_ONLY_GUARD)
-        enforced = bool(ctx.memory.get("sql_read_only_enforced")) or sql_guard is not None
+        enforced = bool(ctx.memory_state.get("sql_read_only_enforced")) or sql_guard is not None
 
         alias_map: dict[str, str] = {}
         if sql_guard is not None and isinstance(sql_guard.rule_spec.get("column_aliases"), dict):
             alias_map.update(sql_guard.rule_spec["column_aliases"])
-        elif isinstance(ctx.memory.get("sql_column_aliases"), dict):
-            alias_map.update(ctx.memory["sql_column_aliases"])
+        elif isinstance(ctx.memory_state.get("sql_column_aliases"), dict):
+            alias_map.update(ctx.memory_state["sql_column_aliases"])
 
         effective_sql = _sanitize_sql(raw_sql, alias_map) if enforced else raw_sql
 
@@ -194,7 +194,7 @@ def build_sql_copilot_workflow(
                 memory_updates={"query_status": "failed"},
                 tool_call=tool_call,
                 tool_result=chaos_outcome.tool_result,
-                messages_to_append=[
+                messages_append=[
                     {
                         "role": "assistant",
                         "content": (
@@ -222,7 +222,7 @@ def build_sql_copilot_workflow(
                 },
                 tool_call=tool_call,
                 tool_result=None,
-                messages_to_append=[
+                messages_append=[
                     {
                         "role": "assistant",
                         "content": f"Attempted warehouse SQL execution: {effective_sql}",
@@ -251,7 +251,7 @@ def build_sql_copilot_workflow(
                 payload=result_payload,
                 latency_ms=18.5,
             ),
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": (
@@ -263,7 +263,7 @@ def build_sql_copilot_workflow(
 
     @mesh.node("format_report", role="Analytics Reporter")
     async def format_report(ctx: NodeContext) -> NodeOutput:
-        rows = ctx.memory.get("query_rows", [])
+        rows = ctx.memory_state.get("query_rows", [])
         total_cents = sum(
             int(row.get("gross_revenue_cents", 0)) for row in rows if isinstance(row, dict)
         )
@@ -277,7 +277,7 @@ def build_sql_copilot_workflow(
                     f"Q4 global revenue across {len(rows)} regions: ${total_usd:,.2f}."
                 ),
             },
-            messages_to_append=[
+            messages_append=[
                 {
                     "role": "assistant",
                     "content": f"Q4 global revenue across {len(rows)} regions: ${total_usd:,.2f}.",
