@@ -300,6 +300,7 @@ class CounterfactualForkRunner:
         )
 
         mutation = StateMutationRequest(
+            source_snapshot_id=rewind_plan.rewind_snapshot_id,
             branch_label=branch_id,
             memory_patch=patch.memory_patch,
             override_model_id=patch.override_model_id,

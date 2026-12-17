@@ -88,7 +88,8 @@ class SchemaAndPayloadAdapter:
     ) -> StrategyPatch:
         event = rewind_plan.breaker_event
         observed = event.observed_value
-        payload_dict = observed.get("payload") if isinstance(observed.get("payload"), dict) else {}
+        raw_payload = observed.get("payload")
+        payload_dict: dict[str, Any] = raw_payload if isinstance(raw_payload, dict) else {}
         summary_lower = event.diagnostic_summary.lower()
         error_type = str(observed.get("error_type") or payload_dict.get("error") or "").lower()
 
@@ -104,9 +105,8 @@ class SchemaAndPayloadAdapter:
                 or source_snapshot.memory_state.get("transaction_id")
                 or event.node_id
             )
-            digest = hashlib.sha256(f"{event.run_id}:{event.node_id}:{tx_ref}".encode()).hexdigest()[
-                :16
-            ]
+            key_seed = f"{event.run_id}:{event.node_id}:{tx_ref}".encode()
+            digest = hashlib.sha256(key_seed).hexdigest()[:16]
             idem_key = f"idem_{digest}"
             policy = GuardrailPolicy(
                 policy_id=_policy_id("idem"),
@@ -359,7 +359,8 @@ class ContextSurgeon:
         original_messages = copy.deepcopy(source_snapshot.messages)
         if len(original_messages) > self._max_messages:
             # Keep initial system/user framing plus the most recent turns.
-            original_messages = original_messages[:2] + original_messages[-(self._max_messages - 2):]
+            tail_count = self._max_messages - 2
+            original_messages = original_messages[:2] + original_messages[-tail_count:]
 
         total_chars_before = 0
         total_chars_after = 0
