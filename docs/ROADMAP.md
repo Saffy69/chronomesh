@@ -57,10 +57,10 @@
 - [x] **Day 4 — Phase 3:** Scenario #3 — **Read-Only SQL Analytics Copilot** (unsafe/hallucinated column interception + schema-alias guardrail).
 - [x] **Day 4 — Phase 4:** `pytest` 2-Run Self-Healing Proof across all 3 scenarios (*Run #1 heals via fork; Run #2 passes in 0 retries & >80% lower cost*).
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 4 — Phase 4)**
-- [ ] **Day 4 — Phase 5:** Scenarios & Runs REST API (`GET /scenarios`, `POST /runs`, `GET /runs/{id}` full DAG tree & telemetry summary).
-- [ ] **Day 4 — Phase 6:** Interactive Developer Time-Travel Endpoint (`POST /runs/{id}/fork` — edit historical snapshot JSON/model/prompt & replay forward).
-- [ ] **Day 4 — Phase 7:** Policy Registry & Regression API (`GET/PATCH /policies`, structured rule diff payload, regression fixture export).
-- [ ] **Day 4 — Phase 8:** Day 4 Exit Gate — Complete backend API E2E test suite + OpenAPI contract lock.
+- [x] **Day 4 — Phase 5:** Scenarios & Runs REST API (`GET /scenarios`, `POST /runs`, `GET /runs/{id}` full DAG tree & telemetry summary).
+- [x] **Day 4 — Phase 6:** Interactive Developer Time-Travel Endpoint (`POST /runs/{id}/fork` — edit historical snapshot JSON/model/prompt & replay forward).
+- [x] **Day 4 — Phase 7:** Policy Registry & Regression API (`GET/PATCH /policies`, structured rule diff payload, regression fixture export).
+- [x] **Day 4 — Phase 8:** Day 4 Exit Gate — Complete backend API E2E test suite + OpenAPI contract lock.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 4 — Phase 8 — Backend → Frontend Boundary)**
 
 ---
