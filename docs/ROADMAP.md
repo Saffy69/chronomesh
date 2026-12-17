@@ -29,10 +29,10 @@
 - [x] **Day 2 — Phase 3:** Developer-facing `@mesh.node` & `ChronoMeshWorkflow` Python SDK (`sdk/decorators.py`) recording latency, tokens, and USD cost.
 - [x] **Day 2 — Phase 4:** `pytest` unit suite for snapshot hash determinism, SDK decorator telemetry, and ancestor state loading.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 2 — Phase 4)**
-- [ ] **Day 2 — Phase 5:** Deterministic Circuit Breakers (`core/breaker.py`: Pydantic schema check, semantic retry-loop detector, cost/latency budget ceiling, domain invariants).
-- [ ] **Day 2 — Phase 6:** Toggleable Chaos Fault Proxy (`core/chaos.py`: *Schema Drift*, *HTTP 429 Storm*, *40K Context Poisoning*, *Idempotency Race*).
-- [ ] **Day 2 — Phase 7:** Typed SSE pub/sub event bus & `/api/v1/runs/{run_id}/stream` route with 15-second keepalive heartbeats.
-- [ ] **Day 2 — Phase 8:** Day 2 Exit Gate — `pytest` integration test proving Chaos fault → Breaker halt → Immutable snapshot → SSE event stream.
+- [x] **Day 2 — Phase 5:** Deterministic Circuit Breakers (`core/breaker.py`: Pydantic schema check, semantic retry-loop detector, cost/latency budget ceiling, domain invariants).
+- [x] **Day 2 — Phase 6:** Toggleable Chaos Fault Proxy (`core/chaos.py`: *Schema Drift*, *HTTP 429 Storm*, *40K Context Poisoning*, *Idempotency Race*).
+- [x] **Day 2 — Phase 7:** Typed SSE pub/sub event bus & `/api/v1/runs/{run_id}/stream` route with 15-second keepalive heartbeats.
+- [x] **Day 2 — Phase 8:** Day 2 Exit Gate — `pytest` integration test proving Chaos fault → Breaker halt → Immutable snapshot → SSE event stream.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 2 — Phase 8)**
 
 ---
