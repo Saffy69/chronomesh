@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     primary_model: str = "gemini-2.5-flash"
     fallback_model: str = "gpt-4o-mini"
     deterministic_fallback_enabled: bool = True
+    gemini_api_key: str | None = None
+    openai_api_key: str | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    llm_timeout_seconds: float = Field(default=15.0, gt=0.5)
 
     # Bounded execution & budget guardrails (Async Judging survival)
     max_run_cost_usd: float = Field(default=0.25, gt=0.0)
