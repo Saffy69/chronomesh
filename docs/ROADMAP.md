@@ -85,10 +85,10 @@
 - [x] **Day 6 — Phase 3:** **Top Telemetry ROI Bar** (live delta badges: *Retries Saved*, *Latency Reduction %*, *Token Cost Saved %*, *Active Policies*).
 - [x] **Day 6 — Phase 4:** **"Inspect `@mesh.node` Python SDK"** slide-over source viewer showing the real Python decorator code behind each scenario.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 6 — Phase 4)**
-- [ ] **Day 6 — Phase 5:** **60-Second Interactive Judge Guided Tour** banner (4 clickable steps: *Fault → Fork → Hot-Patch → 0-Retry Re-Run*).
-- [ ] **Day 6 — Phase 6:** Run History selector + pre-seeded showcase trace so first-time visitors see a rich branching DAG immediately on page load.
-- [ ] **Day 6 — Phase 7:** Empty/loading states, SSE disconnect/reconnect badge, responsive polish, zero browser console warnings.
-- [ ] **Day 6 — Phase 8:** Day 6 Exit Gate — `next build` + `tsc --noEmit` + `pytest` 100% green in full-stack local E2E verification.
+- [x] **Day 6 — Phase 5:** **60-Second Interactive Judge Guided Tour** banner (4 clickable steps: *Fault → Fork → Hot-Patch → 0-Retry Re-Run*).
+- [x] **Day 6 — Phase 6:** Run History selector + pre-seeded showcase trace so first-time visitors see a rich branching DAG immediately on page load.
+- [x] **Day 6 — Phase 7:** Empty/loading states, SSE disconnect/reconnect badge, responsive polish, zero browser console warnings.
+- [x] **Day 6 — Phase 8:** Day 6 Exit Gate — `next build` + `tsc --noEmit` + `pytest` 100% green in full-stack local E2E verification.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 6 — Phase 8)**
 
 ---
