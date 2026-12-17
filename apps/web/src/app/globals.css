@@ -69,3 +69,48 @@
 .react-flow__attribution {
   display: none;
 }
+
+.react-flow__minimap {
+  background-color: var(--cm-bg-panel);
+  border: 1px solid var(--cm-border);
+  border-radius: 6px;
+}
+
+@keyframes cm-breaker-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes cm-edge-dash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.cm-breaker-pulse {
+  animation: cm-breaker-pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.cm-edge-dash {
+  animation: cm-edge-dash 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-breaker-pulse,
+  .cm-edge-dash {
+    animation: none;
+  }
+  .cm-edge-pulse-dot {
+    display: none;
+  }
+}

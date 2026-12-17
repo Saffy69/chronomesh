@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { DagCanvasShell } from "@/components/DagCanvasShell";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ExecutionCanvas } from "@/components/dag/ExecutionCanvas";
 import { InspectorDrawerShell } from "@/components/InspectorDrawerShell";
 import {
   TelemetryHeader,
   type EngineConnectionState,
 } from "@/components/TelemetryHeader";
+import { useRunStream } from "@/hooks/useRunStream";
 import { fetchEngineHealth, getEngineBaseUrl } from "@/lib/api";
+import { useRunStore } from "@/store/useRunStore";
 
 const HEALTH_POLL_INTERVAL_MS = 15_000;
 
@@ -16,26 +18,44 @@ export function ControlPlaneShell() {
     status: "connecting",
   });
   const [refreshing, setRefreshing] = useState(false);
+  const bootstrappedRef = useRef(false);
   const engineUrl = getEngineBaseUrl();
 
-  const checkHealth = useCallback(async (signal?: AbortSignal) => {
-    setRefreshing(true);
-    const startedAt = performance.now();
-    try {
-      const health = await fetchEngineHealth(signal);
-      const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
-      setConnection({ status: "online", health, latencyMs });
-    } catch (err) {
-      if (signal?.aborted) return;
-      const message =
-        err instanceof Error ? err.message : "Unknown connection error";
-      setConnection({ status: "offline", error: message });
-    } finally {
-      if (!signal?.aborted) {
-        setRefreshing(false);
+  const activeRunId = useRunStore((s) => s.activeRunId);
+  const activeRunStatus = useRunStore((s) => s.runDetail?.run.status ?? null);
+  const bootstrap = useRunStore((s) => s.bootstrap);
+
+  // Maintain live SSE stream + REST hydration fallback for the active run.
+  useRunStream(activeRunId, activeRunStatus);
+
+  const checkHealth = useCallback(
+    async (signal?: AbortSignal) => {
+      setRefreshing(true);
+      const startedAt = performance.now();
+      try {
+        const health = await fetchEngineHealth(signal);
+        const latencyMs = Math.max(
+          1,
+          Math.round(performance.now() - startedAt),
+        );
+        setConnection({ status: "online", health, latencyMs });
+        if (!bootstrappedRef.current) {
+          bootstrappedRef.current = true;
+          void bootstrap();
+        }
+      } catch (err) {
+        if (signal?.aborted) return;
+        const message =
+          err instanceof Error ? err.message : "Unknown connection error";
+        setConnection({ status: "offline", error: message });
+      } finally {
+        if (!signal?.aborted) {
+          setRefreshing(false);
+        }
       }
-    }
-  }, []);
+    },
+    [bootstrap],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,7 +80,7 @@ export function ControlPlaneShell() {
         refreshing={refreshing}
       />
       <main className="flex min-h-0 flex-1 overflow-hidden">
-        <DagCanvasShell />
+        <ExecutionCanvas />
         <InspectorDrawerShell connection={connection} engineUrl={engineUrl} />
       </main>
     </div>

@@ -66,10 +66,10 @@
 ---
 
 ## Day 5: React Flow Time-Travel DAG Canvas & Inspector Drawer UI
-- [ ] **Day 5 — Phase 1:** Typed Zustand Run/DAG store + live `EventSource` SSE hook with REST hydration fallback on refresh.
-- [ ] **Day 5 — Phase 2:** Deterministic hierarchical DAG lane layout (main trunk + parallel `Fork A/B/C` lanes with zero node overlap).
-- [ ] **Day 5 — Phase 3:** Custom React Flow Node cards (`Healthy` emerald, `Breaker Tripped` crimson pulse, `Counterfactual Fork` amber, `Promoted`/`Rejected` badges).
-- [ ] **Day 5 — Phase 4:** Custom animated React Flow Edges (live stream pulse, dashed time-travel rewind arc, promoted merge line, muted pruned branch).
+- [x] **Day 5 — Phase 1:** Typed Zustand Run/DAG store + live `EventSource` SSE hook with REST hydration fallback on refresh.
+- [x] **Day 5 — Phase 2:** Deterministic hierarchical DAG lane layout (main trunk + parallel `Fork A/B/C` lanes with zero node overlap).
+- [x] **Day 5 — Phase 3:** Custom React Flow Node cards (`Healthy` emerald, `Breaker Tripped` crimson pulse, `Counterfactual Fork` amber, `Promoted`/`Rejected` badges).
+- [x] **Day 5 — Phase 4:** Custom animated React Flow Edges (live stream pulse, dashed time-travel rewind arc, promoted merge line, muted pruned branch).
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 5 — Phase 4)**
 - [ ] **Day 5 — Phase 5:** Inspector Tab 1 — **State Time-Machine & Side-by-Side JSON Diff Viewer** (with SHA-256 content hash badge).
 - [ ] **Day 5 — Phase 6:** Interactive **"Edit State JSON & Fork From Here"** editor wired live to `POST /runs/{id}/fork` + SSE replay.

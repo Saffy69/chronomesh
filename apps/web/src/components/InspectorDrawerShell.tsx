@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { EngineConnectionState } from "@/components/TelemetryHeader";
+import { useRunStore } from "@/store/useRunStore";
 
 type InspectorTab = "state" | "oracle" | "policies";
 
@@ -21,6 +22,8 @@ export function InspectorDrawerShell({
   engineUrl,
 }: InspectorDrawerShellProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>("state");
+  const selectedSnapshotDetail = useRunStore((s) => s.selectedSnapshotDetail);
+  const snapshot = selectedSnapshotDetail?.snapshot ?? null;
 
   return (
     <aside className="flex w-[360px] shrink-0 flex-col border-l border-[#1E293B] bg-[#0D1320] lg:w-[400px]">
@@ -55,10 +58,35 @@ export function InspectorDrawerShell({
               subtitle="Select any node on the canvas to inspect its immutable checkpoint, JSON state delta, or fork manually."
             >
               <dl className="divide-y divide-[#1E293B] font-mono text-[11px]">
-                <KeyValueRow label="snapshot_id" value="—" />
-                <KeyValueRow label="content_hash" value="sha256:…" />
-                <KeyValueRow label="branch_id" value="main" />
-                <KeyValueRow label="tool_call" value="none" />
+                <KeyValueRow
+                  label="snapshot_id"
+                  value={snapshot ? snapshot.snapshot_id : "—"}
+                />
+                <KeyValueRow
+                  label="content_hash"
+                  value={
+                    snapshot
+                      ? `sha256:${snapshot.content_hash.slice(0, 12)}`
+                      : "sha256:…"
+                  }
+                  highlight={snapshot ? "emerald" : undefined}
+                />
+                <KeyValueRow
+                  label="branch_id"
+                  value={snapshot ? snapshot.branch_id : "main"}
+                />
+                <KeyValueRow
+                  label="tool_call"
+                  value={snapshot?.tool_call?.tool_name ?? "none"}
+                />
+                <KeyValueRow
+                  label="state_delta"
+                  value={
+                    selectedSnapshotDetail
+                      ? `${selectedSnapshotDetail.memory_diff.length} keys`
+                      : "—"
+                  }
+                />
               </dl>
             </SectionCard>
 
