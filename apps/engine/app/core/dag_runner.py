@@ -11,7 +11,6 @@ from uuid import uuid4
 
 from app.core.breaker import CircuitBreaker
 from app.core.snapshot import ClonedState, build_snapshot, clone_snapshot_state
-from app.db.repository import ControlPlaneRepository
 from app.schemas.common import (
     BranchKind,
     EdgeKind,
@@ -194,12 +193,43 @@ def _sum_telemetry(snapshots: list[StateSnapshot]) -> TelemetryMetrics:
     )
 
 
+class DAGRepositoryProtocol(Protocol):
+    """Minimal async persistence contract required by DAGRunner."""
+
+    async def create_run(
+        self,
+        run_id: str,
+        scenario_id: str,
+        chaos_config: ChaosFaultConfig | None = None,
+        status: RunStatus = RunStatus.PENDING,
+    ) -> Any: ...
+
+    async def update_run_summary(
+        self,
+        run_id: str,
+        *,
+        status: RunStatus | None = None,
+        total_cost_usd: float | None = None,
+        total_latency_ms: float | None = None,
+        total_retries: int | None = None,
+        healed_count: int | None = None,
+    ) -> Any: ...
+
+    async def save_snapshot(self, snapshot: StateSnapshot) -> StateSnapshot: ...
+
+    async def get_snapshot(self, snapshot_id: str) -> StateSnapshot | None: ...
+
+    async def save_edge(self, edge: ExecutionEdge) -> ExecutionEdge: ...
+
+    async def save_breaker_event(self, event: BreakerEvent) -> BreakerEvent: ...
+
+
 class DAGRunner:
     """Executes workflows step-by-step, persisting immutable snapshots and DAG edges."""
 
     def __init__(
         self,
-        repository: ControlPlaneRepository,
+        repository: DAGRepositoryProtocol,
         *,
         breaker: CircuitBreaker | None = None,
         on_node_started: NodeStartedHook | None = None,
@@ -294,12 +324,16 @@ class DAGRunner:
         edge_label: str | None = None,
         start_node_id: str | None = None,
         replay_source_node: bool = False,
+        messages_override: list[dict[str, Any]] | None = None,
         active_policies: list[GuardrailPolicy] | None = None,
         breaker: CircuitBreaker | None = None,
         max_steps: int = 32,
     ) -> DAGRunResult:
         """Branch forward from any historical snapshot without mutating the source state."""
         source, cloned = await self.load_ancestor_state(source_snapshot_id, mutation=mutation)
+        working_messages = (
+            copy.deepcopy(messages_override) if messages_override is not None else cloned.messages
+        )
 
         if start_node_id is not None:
             resolved_start = start_node_id
@@ -328,7 +362,7 @@ class DAGRunner:
             run_id=source.run_id,
             start_node_id=resolved_start,
             working_memory=cloned.memory_state,
-            working_messages=cloned.messages,
+            working_messages=working_messages,
             parent_snapshot_id=source.snapshot_id,
             start_step_index=source.step_index + 1,
             branch_id=resolved_branch_id,
