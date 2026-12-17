@@ -24,10 +24,10 @@
 ---
 
 ## Day 2: Immutable Checkpointer, `@mesh.node` SDK, Breakers & Live SSE
-- [ ] **Day 2 — Phase 1:** Deterministic SHA-256 content-addressed `StateSnapshot` hasher & deep copy-on-write state cloner (`core/snapshot.py`).
-- [ ] **Day 2 — Phase 2:** Sequential & branching DAG execution runner (`core/dag_runner.py`) with automatic checkpoint writes.
-- [ ] **Day 2 — Phase 3:** Developer-facing `@mesh.node` & `ChronoMeshWorkflow` Python SDK (`sdk/decorators.py`) recording latency, tokens, and USD cost.
-- [ ] **Day 2 — Phase 4:** `pytest` unit suite for snapshot hash determinism, SDK decorator telemetry, and ancestor state loading.
+- [x] **Day 2 — Phase 1:** Deterministic SHA-256 content-addressed `StateSnapshot` hasher & deep copy-on-write state cloner (`core/snapshot.py`).
+- [x] **Day 2 — Phase 2:** Sequential & branching DAG execution runner (`core/dag_runner.py`) with automatic checkpoint writes.
+- [x] **Day 2 — Phase 3:** Developer-facing `@mesh.node` & `ChronoMeshWorkflow` Python SDK (`sdk/decorators.py`) recording latency, tokens, and USD cost.
+- [x] **Day 2 — Phase 4:** `pytest` unit suite for snapshot hash determinism, SDK decorator telemetry, and ancestor state loading.
   - 🔴 **`/compact` CHECKPOINT (Run `/compact` after Day 2 — Phase 4)**
 - [ ] **Day 2 — Phase 5:** Deterministic Circuit Breakers (`core/breaker.py`: Pydantic schema check, semantic retry-loop detector, cost/latency budget ceiling, domain invariants).
 - [ ] **Day 2 — Phase 6:** Toggleable Chaos Fault Proxy (`core/chaos.py`: *Schema Drift*, *HTTP 429 Storm*, *40K Context Poisoning*, *Idempotency Race*).
