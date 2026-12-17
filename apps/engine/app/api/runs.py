@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Mapping
 from typing import Any
 from uuid import uuid4
@@ -10,7 +11,8 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.core.chaos import ChaosFaultProxy
-from app.core.events import EventBus
+from app.core.dag_runner import DAGRunner
+from app.core.events import EventBus, make_runner_event_hooks
 from app.core.healer import SelfHealingCoordinator
 from app.core.snapshot import snapshot_to_execution_node
 from app.db.models import RunRecord
@@ -19,14 +21,16 @@ from app.db.session import DatabaseManager
 from app.scenarios import get_scenario
 from app.schemas.api import (
     CreateRunRequest,
+    ManualForkRequest,
+    ManualForkResponse,
     RunDetailResponse,
     RunSummary,
     SnapshotDetailResponse,
     SnapshotDiffEntry,
 )
-from app.schemas.common import RunStatus
+from app.schemas.common import BranchKind, EdgeKind, RunStatus, StreamEventType
 from app.schemas.healing import ChaosFaultConfig
-from app.schemas.snapshot import ExecutionNode, StateSnapshot
+from app.schemas.snapshot import ExecutionNode, StateMutationRequest, StateSnapshot
 
 router = APIRouter(prefix="/api/v1/runs", tags=["runs"])
 
@@ -267,4 +271,129 @@ async def get_snapshot_detail(
         snapshot=snapshot,
         parent_snapshot_id=snapshot.parent_snapshot_id,
         memory_diff=_compute_memory_diff(parent_memory, snapshot.memory_state),
+    )
+
+
+def _sanitize_branch_slug(label: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", label).strip("-").lower()
+    return cleaned[:32] or "manual"
+
+
+@router.post("/{run_id}/fork", response_model=ManualForkResponse)
+async def fork_run_from_snapshot(
+    run_id: str,
+    body: ManualForkRequest,
+    request: Request,
+) -> ManualForkResponse:
+    """Clone an immutable historical snapshot with developer edits and replay forward."""
+    db: DatabaseManager = request.app.state.db
+    event_bus: EventBus = request.app.state.event_bus
+
+    async with db.session() as session:
+        repo = ControlPlaneRepository(session)
+        run_record = await repo.get_run(run_id)
+        if run_record is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
+        source_snap = await repo.get_snapshot(body.source_snapshot_id)
+        if source_snap is None or source_snap.run_id != run_id:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Snapshot '{body.source_snapshot_id}' not found in run '{run_id}'",
+            )
+        existing_snapshots = await repo.list_run_snapshots(run_id)
+        active_policies = (
+            await repo.list_policies(scenario_id=run_record.scenario_id, enabled_only=True)
+            if body.load_active_policies
+            else []
+        )
+
+    try:
+        scenario_def = get_scenario(run_record.scenario_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    effective_chaos = (
+        body.chaos_config
+        if body.chaos_config is not None
+        else ChaosFaultConfig.model_validate_json(run_record.chaos_config_json)
+    )
+    chaos_proxy = ChaosFaultProxy(effective_chaos) if effective_chaos.enabled_faults else None
+    workflow = scenario_def.build_workflow(chaos_proxy)
+    breaker = scenario_def.build_breaker()
+    node_labels = {spec.node_id: spec.label for spec in workflow.nodes}
+
+    existing_branches = {snap.branch_id for snap in existing_snapshots} | {"main"}
+    branch_lane = len(existing_branches)
+    branch_id = f"manual_{_sanitize_branch_slug(body.branch_label)}_{uuid4().hex[:6]}"
+
+    mutation = StateMutationRequest(
+        source_snapshot_id=body.source_snapshot_id,
+        memory_patch=body.memory_patch,
+        override_model_id=body.override_model_id,
+        override_system_instruction=body.override_system_instruction,
+        branch_label=body.branch_label,
+    )
+
+    event_bus.emit(
+        run_id=run_id,
+        event_type=StreamEventType.FORK_SPAWNED,
+        branch_id=branch_id,
+        snapshot_id=body.source_snapshot_id,
+        payload={
+            "strategy_name": "ManualDeveloperFork",
+            "branch_kind": BranchKind.MANUAL_FORK.value,
+            "branch_label": body.branch_label,
+            "source_snapshot_id": body.source_snapshot_id,
+            "memory_patch_keys": sorted(body.memory_patch.keys()),
+            "override_model_id": body.override_model_id,
+            "replay_source_node": body.replay_source_node,
+        },
+    )
+
+    on_node_started, on_checkpoint, on_breaker_tripped = make_runner_event_hooks(event_bus)
+
+    async with db.session() as session:
+        repo = ControlPlaneRepository(session)
+        runner = DAGRunner(
+            repo,
+            breaker=breaker,
+            on_node_started=on_node_started,
+            on_checkpoint=on_checkpoint,
+            on_breaker_tripped=on_breaker_tripped,
+        )
+        try:
+            fork_result = await runner.fork_from_snapshot(
+                workflow,
+                source_snapshot_id=body.source_snapshot_id,
+                mutation=mutation,
+                branch_id=branch_id,
+                branch_kind=BranchKind.MANUAL_FORK,
+                edge_kind=EdgeKind.MANUAL_FORK,
+                edge_label=body.branch_label,
+                replay_source_node=body.replay_source_node,
+                active_policies=active_policies,
+                breaker=breaker,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    fork_nodes = [
+        snapshot_to_execution_node(
+            snap,
+            label=node_labels.get(snap.node_id, snap.node_id),
+            branch_lane=branch_lane,
+        )
+        for snap in fork_result.snapshots
+    ]
+
+    return ManualForkResponse(
+        run_id=run_id,
+        branch_id=branch_id,
+        source_snapshot_id=body.source_snapshot_id,
+        status=fork_result.status,
+        nodes=fork_nodes,
+        snapshots=fork_result.snapshots,
+        edges=fork_result.edges,
+        breaker_events=fork_result.breaker_events,
+        telemetry=fork_result.total_telemetry,
     )
