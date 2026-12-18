@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.core.events import EventBus
 from app.core.healer import SelfHealingCoordinator
 from app.core.regression import RegressionFixtureExporter
+from app.core.safeguards import require_mutation_rate_limit
 from app.core.synthesizer import diff_policies, policy_to_yaml
 from app.schemas.api import (
     PolicyResponse,
@@ -54,7 +55,11 @@ async def get_policy(policy_id: str, request: Request) -> PolicyResponse:
     return _to_policy_response(policy)
 
 
-@router.patch("/{policy_id}", response_model=PolicyResponse)
+@router.patch(
+    "/{policy_id}",
+    response_model=PolicyResponse,
+    dependencies=[Depends(require_mutation_rate_limit)],
+)
 async def toggle_policy(
     policy_id: str,
     body: PolicyToggleRequest,

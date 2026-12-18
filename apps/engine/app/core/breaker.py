@@ -99,6 +99,32 @@ class CircuitBreaker:
         }
         self._global_invariants = list(global_invariants or [])
 
+    def with_max_cost_ceiling(self, max_cost_usd: float) -> CircuitBreaker:
+        """Return a clone whose branch cost ceiling is capped at `max_cost_usd`."""
+        existing = self._budget
+        if existing is None:
+            capped_budget = BudgetCeiling(max_cost_usd=max_cost_usd)
+        else:
+            effective_max_cost = (
+                min(existing.max_cost_usd, max_cost_usd)
+                if existing.max_cost_usd is not None
+                else max_cost_usd
+            )
+            capped_budget = BudgetCeiling(
+                max_cost_usd=effective_max_cost,
+                max_latency_ms=existing.max_latency_ms,
+                max_context_tokens=existing.max_context_tokens,
+                max_step_retries=existing.max_step_retries,
+            )
+        return CircuitBreaker(
+            tool_contracts=self._tool_contracts,
+            budget=capped_budget,
+            loop_window=self._loop_window,
+            max_identical_tool_calls=self._max_identical_tool_calls,
+            node_invariants=self._node_invariants,
+            global_invariants=self._global_invariants,
+        )
+
     def evaluate(
         self,
         snapshot: StateSnapshot,

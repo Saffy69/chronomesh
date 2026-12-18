@@ -12,6 +12,7 @@ from typing import Any, Protocol
 import httpx
 
 from app.config import Settings, get_settings
+from app.core.safeguards import DailyTokenBudgetTracker
 from app.sdk.decorators import estimate_cost_usd
 
 
@@ -391,6 +392,7 @@ class MultiModelRouter:
         deterministic_fallback_enabled: bool = True,
         providers: Mapping[str, LLMProvider] | None = None,
         fixture_provider: RecordedFixtureProvider | None = None,
+        budget_tracker: DailyTokenBudgetTracker | None = None,
     ) -> None:
         self._primary_model = primary_model
         self._fallback_model = fallback_model
@@ -398,6 +400,7 @@ class MultiModelRouter:
         self._fixture_provider = fixture_provider or RecordedFixtureProvider()
         self._providers: dict[str, LLMProvider] = dict(providers or {})
         self._providers.setdefault(self._fixture_provider.provider_name, self._fixture_provider)
+        self._budget_tracker = budget_tracker
 
     @classmethod
     def from_settings(
@@ -405,6 +408,7 @@ class MultiModelRouter:
         settings: Settings | None = None,
         *,
         fixture_provider: RecordedFixtureProvider | None = None,
+        budget_tracker: DailyTokenBudgetTracker | None = None,
     ) -> MultiModelRouter:
         """Construct a router wired from ChronoMesh runtime Settings."""
         cfg = settings or get_settings()
@@ -425,6 +429,8 @@ class MultiModelRouter:
             deterministic_fallback_enabled=cfg.deterministic_fallback_enabled,
             providers=providers,
             fixture_provider=fixture_provider,
+            budget_tracker=budget_tracker
+            or DailyTokenBudgetTracker(daily_limit_usd=cfg.daily_budget_usd),
         )
 
     @property
@@ -438,6 +444,10 @@ class MultiModelRouter:
     @property
     def fixture_provider(self) -> RecordedFixtureProvider:
         return self._fixture_provider
+
+    @property
+    def budget_tracker(self) -> DailyTokenBudgetTracker | None:
+        return self._budget_tracker
 
     async def complete(
         self,
@@ -455,36 +465,54 @@ class MultiModelRouter:
             candidate_models.append(secondary)
 
         last_error: LLMProviderError | None = None
+        budget_exhausted = (
+            self._budget_tracker is not None and not self._budget_tracker.can_spend_live()
+        )
 
-        for idx, model_id in enumerate(candidate_models):
-            provider_name = _infer_provider_name(model_id)
-            provider = self._providers.get(provider_name)
-            if provider is None or not provider.is_configured():
-                continue
+        if not budget_exhausted:
+            for idx, model_id in enumerate(candidate_models):
+                provider_name = _infer_provider_name(model_id)
+                provider = self._providers.get(provider_name)
+                if provider is None or not provider.is_configured():
+                    continue
 
-            try:
-                response = await provider.complete(request, model_id=model_id)
-                used_fallback = prefer_fallback or idx > 0
-                if used_fallback and not response.used_fallback:
-                    return LLMResponse(
-                        content=response.content,
-                        model_id=response.model_id,
-                        provider=response.provider,
-                        input_tokens=response.input_tokens,
-                        output_tokens=response.output_tokens,
-                        cost_usd=response.cost_usd,
-                        latency_ms=response.latency_ms,
-                        used_fallback=True,
-                        used_deterministic_fixture=response.used_deterministic_fixture,
-                        structured_payload=response.structured_payload,
-                    )
-                return response
-            except LLMProviderError as exc:
-                last_error = exc
-                if not exc.retryable:
-                    break
+                try:
+                    response = await provider.complete(request, model_id=model_id)
+                    if (
+                        self._budget_tracker is not None
+                        and not response.used_deterministic_fixture
+                    ):
+                        self._budget_tracker.record_live_spend(response.cost_usd)
+                    used_fallback = prefer_fallback or idx > 0
+                    if used_fallback and not response.used_fallback:
+                        return LLMResponse(
+                            content=response.content,
+                            model_id=response.model_id,
+                            provider=response.provider,
+                            input_tokens=response.input_tokens,
+                            output_tokens=response.output_tokens,
+                            cost_usd=response.cost_usd,
+                            latency_ms=response.latency_ms,
+                            used_fallback=True,
+                            used_deterministic_fixture=response.used_deterministic_fixture,
+                            structured_payload=response.structured_payload,
+                        )
+                    return response
+                except LLMProviderError as exc:
+                    last_error = exc
+                    if not exc.retryable:
+                        break
+        else:
+            last_error = LLMProviderError(
+                "Daily USD LLM budget cap reached; switching to deterministic fallback",
+                provider="budget-guard",
+                status_code=429,
+                retryable=False,
+            )
 
         if self._deterministic_fallback_enabled:
+            if self._budget_tracker is not None:
+                self._budget_tracker.record_fixture_fallback()
             response = await self._fixture_provider.complete(request, model_id=requested_model)
             return LLMResponse(
                 content=response.content,

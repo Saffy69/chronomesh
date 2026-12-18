@@ -36,3 +36,8 @@ class HealthResponse(BaseModel):
     db_journal_mode: str
     deterministic_fallback_enabled: bool
     uptime_seconds: float = Field(ge=0.0)
+    daily_budget_usd: float = Field(default=5.0, ge=0.0)
+    daily_spend_usd: float = Field(default=0.0, ge=0.0)
+    daily_budget_remaining_usd: float = Field(default=5.0, ge=0.0)
+    budget_fallback_active: bool = False
+    rate_limit_enabled: bool = True

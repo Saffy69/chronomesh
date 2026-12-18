@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     daily_budget_usd: float = Field(default=5.00, gt=0.0)
     step_timeout_seconds: float = Field(default=20.0, gt=0.5)
     sse_heartbeat_seconds: float = Field(default=15.0, gt=1.0)
+    rate_limit_enabled: bool = True
+    rate_limit_requests_per_window: int = Field(default=60, ge=1)
+    rate_limit_window_seconds: int = Field(default=60, ge=1)
 
     # First-visit UX: seed 1 rich self-healed showcase DAG when the database is empty
     seed_showcase_on_startup: bool = True

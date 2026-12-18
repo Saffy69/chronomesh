@@ -265,6 +265,11 @@ export const HealthResponseSchema = z.object({
   db_journal_mode: z.string(),
   deterministic_fallback_enabled: z.boolean(),
   uptime_seconds: z.number().nonnegative(),
+  daily_budget_usd: z.number().nonnegative().optional(),
+  daily_spend_usd: z.number().nonnegative().optional(),
+  daily_budget_remaining_usd: z.number().nonnegative().optional(),
+  budget_fallback_active: z.boolean().optional(),
+  rate_limit_enabled: z.boolean().optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 

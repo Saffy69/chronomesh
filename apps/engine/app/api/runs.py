@@ -8,12 +8,14 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
+from app.config import Settings
 from app.core.chaos import ChaosFaultProxy
 from app.core.dag_runner import DAGRunner
 from app.core.events import EventBus, make_runner_event_hooks
 from app.core.healer import SelfHealingCoordinator
+from app.core.safeguards import require_mutation_rate_limit
 from app.core.snapshot import snapshot_to_execution_node
 from app.db.models import RunRecord
 from app.db.repository import ControlPlaneRepository
@@ -160,7 +162,11 @@ async def list_runs(
     return [_run_record_to_summary(record) for record in records]
 
 
-@router.post("", response_model=RunDetailResponse)
+@router.post(
+    "",
+    response_model=RunDetailResponse,
+    dependencies=[Depends(require_mutation_rate_limit)],
+)
 async def create_run(
     body: CreateRunRequest,
     request: Request,
@@ -171,6 +177,7 @@ async def create_run(
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    cfg: Settings = request.app.state.settings
     db: DatabaseManager = request.app.state.db
     event_bus: EventBus = request.app.state.event_bus
     coordinator: SelfHealingCoordinator = request.app.state.coordinator
@@ -181,7 +188,7 @@ async def create_run(
 
     chaos_proxy = ChaosFaultProxy(chaos_config) if chaos_config.enabled_faults else None
     workflow = scenario_def.build_workflow(chaos_proxy)
-    breaker = scenario_def.build_breaker()
+    breaker = scenario_def.build_breaker().with_max_cost_ceiling(cfg.max_run_cost_usd)
     oracle = scenario_def.build_oracle(event_bus)
 
     initial_memory = (
@@ -279,13 +286,18 @@ def _sanitize_branch_slug(label: str) -> str:
     return cleaned[:32] or "manual"
 
 
-@router.post("/{run_id}/fork", response_model=ManualForkResponse)
+@router.post(
+    "/{run_id}/fork",
+    response_model=ManualForkResponse,
+    dependencies=[Depends(require_mutation_rate_limit)],
+)
 async def fork_run_from_snapshot(
     run_id: str,
     body: ManualForkRequest,
     request: Request,
 ) -> ManualForkResponse:
     """Clone an immutable historical snapshot with developer edits and replay forward."""
+    cfg: Settings = request.app.state.settings
     db: DatabaseManager = request.app.state.db
     event_bus: EventBus = request.app.state.event_bus
 
@@ -319,7 +331,7 @@ async def fork_run_from_snapshot(
     )
     chaos_proxy = ChaosFaultProxy(effective_chaos) if effective_chaos.enabled_faults else None
     workflow = scenario_def.build_workflow(chaos_proxy)
-    breaker = scenario_def.build_breaker()
+    breaker = scenario_def.build_breaker().with_max_cost_ceiling(cfg.max_run_cost_usd)
     node_labels = {spec.node_id: spec.label for spec in workflow.nodes}
 
     existing_branches = {snap.branch_id for snap in existing_snapshots} | {"main"}

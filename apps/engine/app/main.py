@@ -16,6 +16,8 @@ from app.config import Settings, get_settings
 from app.core.chaos import ChaosFaultProxy
 from app.core.events import EventBus
 from app.core.healer import SelfHealingCoordinator
+from app.core.llm import MultiModelRouter
+from app.core.safeguards import DailyTokenBudgetTracker, SlidingWindowRateLimiter
 from app.db.repository import ControlPlaneRepository
 from app.db.session import DatabaseManager
 from app.scenarios import get_scenario
@@ -63,11 +65,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await db_manager.init_db()
         event_bus = EventBus()
         coordinator = SelfHealingCoordinator(db_manager, event_bus=event_bus)
+        rate_limiter = SlidingWindowRateLimiter(
+            max_requests=runtime_settings.rate_limit_requests_per_window,
+            window_seconds=runtime_settings.rate_limit_window_seconds,
+            enabled=runtime_settings.rate_limit_enabled,
+        )
+        budget_tracker = DailyTokenBudgetTracker(
+            daily_limit_usd=runtime_settings.daily_budget_usd,
+        )
+        llm_router = MultiModelRouter.from_settings(
+            runtime_settings,
+            budget_tracker=budget_tracker,
+        )
         background_tasks: set[asyncio.Task[Any]] = set()
         app.state.settings = runtime_settings
         app.state.db = db_manager
         app.state.event_bus = event_bus
         app.state.coordinator = coordinator
+        app.state.rate_limiter = rate_limiter
+        app.state.budget_tracker = budget_tracker
+        app.state.llm_router = llm_router
         app.state.background_tasks = background_tasks
         app.state.sse_heartbeat_seconds = runtime_settings.sse_heartbeat_seconds
         app.state.started_at = time.monotonic()
@@ -119,6 +136,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def healthz(request: Request) -> HealthResponse:
         cfg: Settings = request.app.state.settings
         db_manager: DatabaseManager = request.app.state.db
+        budget_tracker: DailyTokenBudgetTracker = request.app.state.budget_tracker
+        budget_snap = budget_tracker.snapshot()
         db_ok, journal_mode = await db_manager.check_health()
         uptime = max(0.0, time.monotonic() - float(request.app.state.started_at))
         return HealthResponse(
@@ -130,6 +149,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db_journal_mode=journal_mode,
             deterministic_fallback_enabled=cfg.deterministic_fallback_enabled,
             uptime_seconds=round(uptime, 3),
+            daily_budget_usd=budget_snap.daily_limit_usd,
+            daily_spend_usd=budget_snap.spent_usd,
+            daily_budget_remaining_usd=budget_snap.remaining_usd,
+            budget_fallback_active=budget_snap.cap_reached,
+            rate_limit_enabled=cfg.rate_limit_enabled,
         )
 
     return app
