@@ -41,10 +41,10 @@ export const CHRONOMESH_MEDIA: Record<
   },
   heroUnderworld: {
     enabled: true,
-    imageSrc: "/media/hero-underworld.webp",
-    videoSrc: "/media/hero-underworld.mp4",
+    imageSrc: "/media/hero-underworld.webp?v=2",
+    videoSrc: "/media/hero-underworld.mp4?v=2",
     aspect: "16:9",
-    alt: "Counterfactual multi-agent parallel optical filaments branching from glass prism",
+    alt: "Precision titanium and frosted-glass astronomical clockwork rotating around an emerald crystal core",
   },
   heroForeground: {
     enabled: true,
@@ -54,10 +54,10 @@ export const CHRONOMESH_MEDIA: Record<
   },
   architectureEditorial: {
     enabled: true,
-    imageSrc: "/media/architecture-editorial.webp",
-    videoSrc: "/media/architecture-editorial.mp4",
+    imageSrc: "/media/architecture-editorial.webp?v=2",
+    videoSrc: "/media/architecture-editorial.mp4?v=2",
     aspect: "5:4",
-    alt: "Translucent cobalt glass monoliths and fluted marble spheres with emerald laser arcs",
+    alt: "Royal-cobalt architectural studio with fluted alabaster marble pedestals, brushed titanium gyroscope arcs, and suspended glass prism",
   },
   bentoShowcaseLoop: {
     enabled: false,
