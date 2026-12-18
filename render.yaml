@@ -1,0 +1,45 @@
+# Render Blueprint for ChronoMesh Control Plane Engine (FastAPI + SQLite WAL / Postgres)
+# Note: FastAPI SSE endpoint (/api/v1/runs/{run_id}/stream) already sets
+# `X-Accel-Buffering: no`, `Cache-Control: no-cache`, and 15s keepalive heartbeats.
+
+services:
+  - type: web
+    name: chronomesh-engine
+    runtime: docker
+    dockerfilePath: ./apps/engine/Dockerfile
+    dockerContext: ./apps/engine
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: chronomesh-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: CHRONOMESH_ENV
+        value: production
+      - key: CHRONOMESH_DATABASE_URL
+        value: sqlite+aiosqlite:///./data/chronomesh.db
+      - key: CHRONOMESH_CORS_ORIGINS
+        value: '["http://localhost:3000","https://chronomesh.vercel.app"]'
+      - key: CHRONOMESH_PRIMARY_MODEL
+        value: gemini-2.5-flash
+      - key: CHRONOMESH_FALLBACK_MODEL
+        value: gpt-4o-mini
+      - key: CHRONOMESH_DETERMINISTIC_FALLBACK_ENABLED
+        value: "true"
+      - key: CHRONOMESH_MAX_RUN_COST_USD
+        value: "0.25"
+      - key: CHRONOMESH_DAILY_BUDGET_USD
+        value: "5.00"
+      - key: CHRONOMESH_RATE_LIMIT_ENABLED
+        value: "true"
+      - key: CHRONOMESH_RATE_LIMIT_REQUESTS_PER_WINDOW
+        value: "60"
+      - key: CHRONOMESH_RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: CHRONOMESH_SEED_SHOWCASE_ON_STARTUP
+        value: "true"
+      - key: CHRONOMESH_GEMINI_API_KEY
+        sync: false
+      - key: CHRONOMESH_OPENAI_API_KEY
+        sync: false
