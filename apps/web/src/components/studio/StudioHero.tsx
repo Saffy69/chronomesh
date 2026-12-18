@@ -142,15 +142,15 @@ export function StudioHero({
         />
       </div>
 
-      {/* Subtle readability gradient on the left editorial zone so typography pops in both Light & Dark */}
+      {/* Subtle readability gradient strictly behind left editorial typography so right rift + armillary ring shine */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
             theme === "dark"
-              ? "linear-gradient(100deg, rgba(8,12,24,0.88) 0%, rgba(8,12,24,0.62) 44%, rgba(8,12,24,0.08) 76%, rgba(8,12,24,0.22) 100%)"
-              : "linear-gradient(100deg, rgba(250,252,255,0.92) 0%, rgba(246,249,255,0.72) 44%, rgba(244,247,255,0.06) 76%, rgba(244,247,255,0.18) 100%)",
+              ? "linear-gradient(95deg, rgba(8,12,24,0.84) 0%, rgba(8,12,24,0.52) 38%, rgba(8,12,24,0.0) 62%, rgba(8,12,24,0.0) 100%)"
+              : "linear-gradient(95deg, rgba(250,252,255,0.88) 0%, rgba(246,249,255,0.56) 38%, rgba(244,247,255,0.0) 62%, rgba(244,247,255,0.0) 100%)",
         }}
       />
 
@@ -411,8 +411,8 @@ export function StudioHero({
           </div>
         </div>
 
-        {/* Right Column: Onair-inspired Fanned Counterfactual Deck with Flowmead 3D Tilt */}
-        <div className="pointer-events-auto relative hidden lg:col-span-5 lg:flex lg:flex-col lg:items-end lg:justify-center">
+        {/* Right Column: Compact Bottom-Right Fanned Counterfactual Deck so central WebGL rift & armillary shine */}
+        <div className="pointer-events-none relative hidden lg:col-span-5 lg:flex lg:h-full lg:flex-col lg:items-end lg:justify-end lg:pb-2">
           <div
             onMouseEnter={() => setDeckHovered(true)}
             onMouseLeave={() => setDeckHovered(false)}
@@ -423,7 +423,7 @@ export function StudioHero({
               if (e.key === "Enter" || e.key === " ") onJumpToControlPlane();
             }}
             aria-label="Inspect parallel counterfactual branch results in the live Control Plane"
-            className="relative h-[290px] w-full max-w-[430px] cursor-pointer"
+            className="pointer-events-auto relative h-[185px] w-full max-w-[360px] cursor-pointer"
             style={{
               perspective: "1100px",
             }}
@@ -436,28 +436,28 @@ export function StudioHero({
               }}
             >
               {FANNED_BRANCHES.map((card, idx) => {
-                const spreadAngle = deckHovered ? card.angle * 1.45 : card.angle;
+                const spreadAngle = deckHovered ? card.angle * 1.45 : card.angle * 0.85;
                 const spreadX =
-                  (idx - 1) * (deckHovered ? 112 : 84);
+                  (idx - 1) * (deckHovered ? 92 : 64);
                 const isWinner = card.status === "promoted";
 
                 return (
                   <div
                     key={card.id}
-                    className={`absolute top-1/2 left-1/2 w-[212px] border p-4 transition-all duration-500 ${
+                    className={`absolute top-1/2 left-1/2 w-[186px] border p-3 transition-all duration-500 ${
                       isWinner
-                        ? "z-20 border-[var(--emerald-border)] bg-[var(--paper)]/96 shadow-[0_24px_50px_-20px_rgba(13,138,94,0.45)]"
-                        : "z-10 border-[var(--line-strong)] bg-[var(--paper)]/88 shadow-[var(--shadow-card)] backdrop-blur-md"
+                        ? "z-20 border-[var(--emerald-border)] bg-[var(--paper)]/94 shadow-[0_24px_50px_-20px_rgba(13,138,94,0.45)] backdrop-blur-md"
+                        : "z-10 border-[var(--line-strong)] bg-[var(--paper)]/84 shadow-[var(--shadow-card)] backdrop-blur-md"
                     }`}
                     style={{
                       transform: `translate(-50%, -50%) translateX(${spreadX}px) translateY(${
-                        deckHovered && isWinner ? -16 : card.offsetY
+                        deckHovered && isWinner ? -14 : card.offsetY * 0.7
                       }px) rotate(${spreadAngle}deg)`,
                       transitionTimingFunction: "var(--ease)",
                     }}
                   >
                     <div
-                      className={`h-[2px] w-full mb-3 ${
+                      className={`h-[2px] w-full mb-2 ${
                         isWinner
                           ? "bg-[var(--emerald)]"
                           : card.status === "shadow"
@@ -465,20 +465,20 @@ export function StudioHero({
                             : "bg-[var(--mute)]"
                       }`}
                     />
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--mute)]">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="truncate font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] text-[var(--mute)]">
                         {card.tag}
                       </span>
                       {isWinner && (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--emerald)]" />
+                        <CheckCircle2 className="h-3 w-3 shrink-0 text-[var(--emerald)]" />
                       )}
                     </div>
 
-                    <p className="mt-2 text-[14px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                    <p className="mt-1.5 text-[12.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                       {card.title}
                     </p>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-2.5 font-mono text-[10.5px] tabular-nums">
+                    <div className="mt-2 flex items-center justify-between border-t border-[var(--line)] pt-2 font-mono text-[10px] tabular-nums">
                       <span
                         className={
                           isWinner
@@ -491,9 +491,9 @@ export function StudioHero({
                       <span className="text-[var(--mute)]">{card.latency}</span>
                     </div>
 
-                    <div className="mt-2">
+                    <div className="mt-1.5">
                       <span
-                        className={`inline-block border px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider ${
+                        className={`inline-block border px-1.5 py-0.5 font-mono text-[8.5px] font-medium uppercase tracking-wider ${
                           isWinner
                             ? "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
                             : card.status === "shadow"
@@ -514,8 +514,8 @@ export function StudioHero({
             </div>
           </div>
 
-          <span className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mute)]">
-            Hover to fan counterfactual forks · Click to inspect live
+          <span className="pointer-events-auto mt-1.5 border border-[var(--line)] bg-[var(--paper)]/78 px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--body)] backdrop-blur-md">
+            Hover to fan forks · Click to inspect
           </span>
         </div>
       </div>

@@ -179,20 +179,20 @@ void main() {
   if (uMode < 0.5 && uHasFg > 0.5) {
     float fgAppear = smoothstep(0.48, 0.96, uOpen);
     if (fgAppear > 0.001) {
-      float dropY = (1.0 - fgAppear) * 0.05;
-      vec2 fgCenter = vec2(aspect * 0.14 + 0.05, -0.18 + dropY);
-      float fgSize = 0.48;
+      float dropY = (1.0 - fgAppear) * 0.045;
+      vec2 fgCenter = vec2(aspect * 0.14 + 0.075, -0.20 + dropY);
+      float fgSize = 0.42;
       vec2 fgUv = (p - fgCenter) / fgSize + 0.5;
       if (fgUv.x >= 0.0 && fgUv.x <= 1.0 && fgUv.y >= 0.0 && fgUv.y <= 1.0) {
         vec4 fgSample = texture2D(uFg, fgUv);
         float fgAlpha = fgSample.a * fgAppear;
-        vec2 shadowUv = fgUv + vec2(-0.02, 0.024);
+        vec2 shadowUv = fgUv + vec2(-0.022, 0.026);
         float shadowA = 0.0;
         if (shadowUv.x >= 0.0 && shadowUv.x <= 1.0 && shadowUv.y >= 0.0 && shadowUv.y <= 1.0) {
           shadowA = texture2D(uFg, shadowUv).a * fgAppear;
         }
-        col *= 1.0 - shadowA * 0.38 * (1.0 - holeMask);
-        float fgLight = mix(1.0, 0.72, holeMask);
+        col *= 1.0 - shadowA * 0.40 * (1.0 - holeMask);
+        float fgLight = mix(1.0, 0.86, holeMask);
         col = mix(col, fgSample.rgb * fgLight, fgAlpha);
       }
     }
@@ -716,23 +716,27 @@ export function TemporalRiftCanvas({
     }
 
     if (bottomSlot.enabled) {
-      if (bottomSlot.videoSrc) {
+      // Always load poster WebP first for instant frame-0 rendering
+      loadOptionalImage(bottomSlot.imageSrc, botTex, (w, h) => {
+        if (!activeBottomVideo) {
+          botSize = [w, h];
+        }
+      });
+
+      if (bottomSlot.videoSrc && !reducedMotion) {
         const video = document.createElement("video");
         video.src = bottomSlot.videoSrc;
         video.muted = true;
         video.loop = true;
         video.playsInline = true;
+        video.preload = "auto";
         video.crossOrigin = "anonymous";
         video.onloadeddata = () => {
           if (destroyed) return;
-          botSize = [video.videoWidth || 1600, video.videoHeight || 900];
+          botSize = [video.videoWidth || 1280, video.videoHeight || 720];
           activeBottomVideo = video;
           void video.play().catch(() => {});
         };
-      } else {
-        loadOptionalImage(bottomSlot.imageSrc, botTex, (w, h) => {
-          botSize = [w, h];
-        });
       }
     }
 

@@ -401,7 +401,7 @@ export function BlueprintBento() {
           onPointerMove={handleStageMove}
           onPointerLeave={() => setTilt({ rx: 0, ry: 0, dx: 0, dy: 0 })}
         >
-          {/* Optional User-Generated Video/Image Slot */}
+          {/* Custom Generated Looping Video / Image Slot */}
           {media.enabled && media.videoSrc ? (
             <video
               src={media.videoSrc}
@@ -410,19 +410,32 @@ export function BlueprintBento() {
               muted
               loop
               playsInline
-              className="absolute inset-0 h-full w-full object-cover opacity-55"
+              className="absolute inset-0 h-full w-full object-cover opacity-92 transition-transform duration-500 ease-out"
+              style={{
+                transform: `scale(1.04) translate3d(${-tilt.dx * 0.35}px, ${-tilt.dy * 0.35}px, 0)`,
+              }}
             />
           ) : media.enabled ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={media.imageSrc}
               alt={media.alt}
-              className="absolute inset-0 h-full w-full object-cover opacity-60"
+              className="absolute inset-0 h-full w-full object-cover opacity-90"
             />
           ) : null}
 
-          {/* Flowmead Blueprint Dot Grid + Orbital Geometry */}
-          <div className="cm-dot-grid pointer-events-none absolute inset-0 opacity-85" />
+          {/* Subtle vignette for crisp foreground legibility over video */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(9,23,77,0.32) 0%, rgba(9,23,77,0.12) 48%, rgba(9,23,77,0.78) 100%)",
+            }}
+          />
+
+          {/* Flowmead Blueprint Dot Grid */}
+          <div className="cm-dot-grid pointer-events-none absolute inset-0 opacity-45" />
 
           {/* Subtle Radial Cobalt Glow */}
           <div
