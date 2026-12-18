@@ -34,26 +34,26 @@ export function InspectorDrawerShell({
     id: InspectorTab;
     label: string;
     badge?: number;
-    badgeTone?: "emerald" | "slate";
+    badgeTone?: "blue" | "muted";
   }> = [
     { id: "state", label: "State & Diff" },
     {
       id: "oracle",
       label: "Oracle",
       badge: scorecardCount > 0 ? scorecardCount : undefined,
-      badgeTone: "slate",
+      badgeTone: "muted",
     },
     {
       id: "policies",
       label: "Policies",
       badge: activePolicyCount > 0 ? activePolicyCount : undefined,
-      badgeTone: "emerald",
+      badgeTone: "blue",
     },
   ];
 
   return (
-    <aside className="flex h-[42vh] w-full shrink-0 flex-col border-t border-[#1E293B] bg-[#0D1320] md:h-auto md:w-[370px] md:border-t-0 md:border-l lg:w-[440px]">
-      <div className="flex h-10 shrink-0 items-center border-b border-[#1E293B] px-2">
+    <aside className="flex h-[46vh] w-full shrink-0 flex-col border-t border-[#e6e7ea] bg-white md:h-auto md:w-[380px] md:border-t-0 md:border-l lg:w-[440px]">
+      <div className="flex h-11 shrink-0 items-center border-b border-[#e6e7ea] bg-[#f6f7f9] px-2">
         {tabs.map((tab) => {
           const active = tab.id === activeTab;
           return (
@@ -61,26 +61,26 @@ export function InspectorDrawerShell({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative flex h-10 items-center gap-1.5 px-3 text-[12px] font-medium transition-colors ${
+              className={`relative flex h-11 cursor-pointer items-center gap-1.5 px-3 text-[12px] font-medium transition-colors ${
                 active
-                  ? "text-slate-100"
-                  : "text-slate-500 hover:text-slate-300"
+                  ? "text-[#14161c]"
+                  : "text-[#7b7f8a] hover:text-[#14161c]"
               }`}
             >
               <span>{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
-                  className={`rounded-full px-1.5 py-0 font-mono text-[9px] tabular-nums ${
-                    tab.badgeTone === "emerald"
-                      ? "bg-emerald-500/20 text-emerald-300"
-                      : "bg-[#121A2B] text-slate-300"
+                  className={`px-1.5 py-0 font-mono text-[9px] tabular-nums ${
+                    tab.badgeTone === "blue"
+                      ? "bg-[#2b8bf2] text-white"
+                      : "border border-[#e6e7ea] bg-white text-[#555963]"
                   }`}
                 >
                   {tab.badge}
                 </span>
               )}
               {active && (
-                <span className="absolute right-2 bottom-0 left-2 h-[1.5px] bg-emerald-400" />
+                <span className="absolute right-2 bottom-0 left-2 h-[2px] bg-[#2b8bf2]" />
               )}
             </button>
           );

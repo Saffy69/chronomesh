@@ -75,7 +75,7 @@ function ChronoEdgeComponent({
       targetX,
       targetY,
       targetPosition,
-      borderRadius: 16,
+      borderRadius: 12,
       offset: 24,
     });
     geometry = { path, labelX, labelY };
@@ -96,70 +96,67 @@ function ChronoEdgeComponent({
     edgeKind !== "rewind" &&
     edgeKind !== "promoted_merge";
 
-  let stroke = "#475569";
+  let stroke = "#94a3b8";
   let strokeWidth = 1.5;
   let strokeDasharray: string | undefined;
   let opacity = 0.9;
   let pathClass = "";
-  let badgeClass =
-    "border-[#1E293B] bg-[#0D1320]/95 text-slate-400";
+  let badgeClass = "border-[#e6e7ea] bg-white text-[#555963]";
 
   if (edgeKind === "rewind") {
-    stroke = "#EF4444";
+    stroke = "#dc2626";
     strokeWidth = 1.75;
     strokeDasharray = "5 4";
     opacity = 0.95;
     pathClass = "cm-edge-dash";
-    badgeClass = "border-red-500/40 bg-[#090D16]/95 text-red-300";
+    badgeClass = "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]";
   } else if (edgeKind === "promoted_merge") {
-    stroke = "#10B981";
+    stroke = "#15803d";
     strokeWidth = 2.25;
     opacity = 1;
-    badgeClass =
-      "border-emerald-500/45 bg-[#090D16]/95 text-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.22)]";
+    badgeClass = "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]";
   } else if (edgeKind === "manual_fork") {
-    stroke = "#8B5CF6";
+    stroke = "#2b8bf2";
     strokeWidth = 1.75;
     opacity = 0.95;
-    badgeClass = "border-violet-500/40 bg-[#090D16]/95 text-violet-300";
+    badgeClass = "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]";
   } else if (edgeKind === "counterfactual_fork") {
     if (isPruned) {
-      stroke = "#475569";
+      stroke = "#cbd5e1";
       strokeWidth = 1.25;
       strokeDasharray = "4 4";
-      opacity = 0.45;
-      badgeClass = "border-slate-800 bg-[#090D16]/85 text-slate-500";
+      opacity = 0.7;
+      badgeClass = "border-[#e6e7ea] bg-white text-[#7b7f8a]";
     } else if (branchOutcome === "promoted") {
-      stroke = "#10B981";
+      stroke = "#15803d";
       strokeWidth = 2;
       opacity = 0.95;
-      badgeClass = "border-emerald-500/40 bg-[#090D16]/95 text-emerald-300";
+      badgeClass = "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]";
     } else {
-      stroke = "#F59E0B";
+      stroke = "#d97706";
       strokeWidth = 1.75;
       strokeDasharray = isLiveActive ? "5 4" : undefined;
       pathClass = isLiveActive ? "cm-edge-dash" : "";
-      opacity = 0.9;
-      badgeClass = "border-amber-500/40 bg-[#090D16]/95 text-amber-300";
+      opacity = 0.95;
+      badgeClass = "border-[#fde68a] bg-[#fffbeb] text-[#b45309]";
     }
   } else {
-    // sequential edge
     if (isPruned) {
-      stroke = "#475569";
+      stroke = "#cbd5e1";
       strokeWidth = 1.25;
       strokeDasharray = "4 4";
-      opacity = 0.45;
+      opacity = 0.7;
     } else if (branchOutcome === "promoted") {
-      stroke = "#10B981";
+      stroke = "#15803d";
       strokeWidth = 2;
       opacity = 0.95;
     } else if (isLiveActive) {
-      stroke = "#F59E0B";
+      stroke = "#2b8bf2";
       strokeWidth = 1.75;
       strokeDasharray = "5 4";
       pathClass = "cm-edge-dash";
     } else {
-      stroke = "#334155";
+      stroke = "#94a3b8";
       strokeWidth = 1.6;
       opacity = 0.95;
     }
@@ -172,8 +169,7 @@ function ChronoEdgeComponent({
       edgeKind === "promoted_merge" ||
       edgeKind === "manual_fork");
 
-  const showPulseDot =
-    isLiveActive || edgeKind === "promoted_merge";
+  const showPulseDot = isLiveActive || edgeKind === "promoted_merge";
 
   return (
     <>
@@ -186,17 +182,13 @@ function ChronoEdgeComponent({
           strokeWidth,
           strokeDasharray,
           opacity,
-          filter:
-            edgeKind === "promoted_merge"
-              ? "drop-shadow(0 0 4px rgba(16, 185, 129, 0.38))"
-              : undefined,
         }}
       />
 
       {showPulseDot && (
         <circle
           r={edgeKind === "promoted_merge" ? 3 : 2.5}
-          fill={edgeKind === "promoted_merge" ? "#34D399" : "#FBBF24"}
+          fill={edgeKind === "promoted_merge" ? "#15803d" : "#2b8bf2"}
           className="cm-edge-pulse-dot"
         >
           <animateMotion
@@ -213,7 +205,7 @@ function ChronoEdgeComponent({
             style={{
               transform: `translate(-50%, -50%) translate(${geometry.labelX}px, ${geometry.labelY}px)`,
             }}
-            className={`nodrag nopan pointer-events-none absolute rounded border px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wide whitespace-nowrap ${badgeClass}`}
+            className={`nodrag nopan pointer-events-none absolute border px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wide whitespace-nowrap ${badgeClass}`}
           >
             {label}
           </div>

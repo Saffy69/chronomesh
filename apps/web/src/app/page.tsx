@@ -1,5 +1,5 @@
-import { ControlPlaneShell } from "@/components/ControlPlaneShell";
+import { ChronoMeshExperience } from "@/components/ChronoMeshExperience";
 
 export default function HomePage() {
-  return <ControlPlaneShell />;
+  return <ChronoMeshExperience />;
 }

@@ -7,29 +7,29 @@ import type { LaneHeaderFlowNode } from "@/lib/dagLayout";
 function LaneHeaderNodeComponent({ data }: NodeProps<LaneHeaderFlowNode>) {
   const accentColor =
     data.outcome === "promoted"
-      ? "border-emerald-500/40 bg-emerald-500/5 text-emerald-300"
+      ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#14532d]"
       : data.outcome === "rejected"
-        ? "border-slate-800 bg-[#0D1320]/70 text-slate-500"
+        ? "border-[#e6e7ea] bg-white/80 text-[#7b7f8a]"
         : data.outcome === "failed"
-          ? "border-rose-500/35 bg-rose-500/5 text-rose-300"
+          ? "border-[#fecdd3] bg-[#fff1f2] text-[#9f1239]"
           : data.branchKind === "manual_fork"
-            ? "border-violet-500/40 bg-violet-500/5 text-violet-300"
-            : "border-[#1E293B] bg-[#0D1320]/90 text-slate-300";
+            ? "border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af]"
+            : "border-[#e6e7ea] bg-white text-[#14161c]";
 
   const dotColor =
     data.outcome === "promoted"
-      ? "bg-emerald-400"
+      ? "bg-[#15803d]"
       : data.outcome === "rejected"
-        ? "bg-slate-600"
+        ? "bg-[#94a3b8]"
         : data.outcome === "failed"
-          ? "bg-rose-500"
+          ? "bg-[#e11d48]"
           : data.branchKind === "manual_fork"
-            ? "bg-violet-400"
-            : "bg-slate-400";
+            ? "bg-[#2b8bf2]"
+            : "bg-[#14161c]";
 
   return (
     <div
-      className={`pointer-events-none w-[164px] rounded border px-2.5 py-2 select-none ${accentColor}`}
+      className={`pointer-events-none w-[164px] border px-2.5 py-2 select-none ${accentColor}`}
     >
       <div className="flex items-center gap-1.5">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`} />
@@ -37,16 +37,16 @@ function LaneHeaderNodeComponent({ data }: NodeProps<LaneHeaderFlowNode>) {
           {data.title}
         </span>
       </div>
-      <div className="mt-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-slate-500">
+      <div className="mt-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-[#7b7f8a]">
         <span className="truncate">{data.subtitle}</span>
         {data.outcome && (
           <span
             className={
               data.outcome === "promoted"
-                ? "text-emerald-400"
+                ? "font-semibold text-[#15803d]"
                 : data.outcome === "rejected"
-                  ? "text-slate-600"
-                  : "text-rose-400"
+                  ? "text-[#7b7f8a]"
+                  : "font-semibold text-[#e11d48]"
             }
           >
             {data.outcome === "rejected" ? "pruned" : data.outcome}

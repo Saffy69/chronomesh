@@ -31,7 +31,7 @@ interface TourStepMeta {
   shortLabel: string;
   caption: string;
   done: boolean;
-  accent: "red" | "amber" | "emerald";
+  accent: "red" | "blue" | "emerald";
 }
 
 export function JudgeTourBanner({
@@ -127,7 +127,7 @@ export function JudgeTourBanner({
         ? "3 parallel counterfactual forks raced from the last clean SHA-256 checkpoint — inspect the deterministic Pareto winner in Oracle."
         : "After a breaker trips, ChronoMesh forks 3 parallel recovery branches and scores them with a deterministic Oracle.",
       done: hasForkEvidence,
-      accent: "amber",
+      accent: "blue",
     },
     {
       id: 3,
@@ -216,7 +216,6 @@ export function JudgeTourBanner({
       return;
     }
 
-    // Step 4: Focus verification run if it already exists, otherwise execute a 0-retry verification run live.
     if (comparison) {
       setActiveInspectorTab("state");
       if (runDetail?.run.run_id !== comparison.verificationRun.run_id) {
@@ -255,12 +254,12 @@ export function JudgeTourBanner({
     <div
       role="region"
       aria-label="60-Second Interactive Judge Guided Tour"
-      className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B111E] px-4 py-1.5"
+      className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e6e7ea] bg-white px-4 py-2"
     >
       {/* Left: Tour label + 4 clickable steps */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1.5 pr-1 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-400">
-          <Compass className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 pr-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#14161c]">
+          <Compass className="h-3.5 w-3.5 text-[#2b8bf2]" aria-hidden="true" />
           <span>60s Tour</span>
         </span>
 
@@ -268,35 +267,37 @@ export function JudgeTourBanner({
           const isActive = step.id === activeStep;
           const activeClass =
             step.accent === "red"
-              ? "border-red-500/45 bg-red-500/12 text-red-200"
-              : step.accent === "amber"
-                ? "border-amber-500/45 bg-amber-500/12 text-amber-200"
-                : "border-emerald-500/45 bg-emerald-500/12 text-emerald-200";
+              ? "border-[#fca5a5] bg-[#fef2f2] text-[#b91c1c]"
+              : step.accent === "blue"
+                ? "border-[#2b8bf2] bg-[#2b8bf2] text-white"
+                : "border-[#86efac] bg-[#ecfdf3] text-[#15803d]";
 
-          const StepIcon =
-            step.done
-              ? Check
-              : step.id === 1
-                ? ShieldAlert
-                : step.id === 2
-                  ? GitBranch
-                  : step.id === 3
-                    ? ShieldCheck
-                    : Play;
+          const StepIcon = step.done
+            ? Check
+            : step.id === 1
+              ? ShieldAlert
+              : step.id === 2
+                ? GitBranch
+                : step.id === 3
+                  ? ShieldCheck
+                  : Play;
 
-          const iconColor = step.done
-            ? "text-emerald-400"
-            : step.accent === "red"
-              ? "text-red-400"
-              : step.accent === "amber"
-                ? "text-amber-400"
-                : "text-emerald-400";
+          const iconColor =
+            isActive && step.accent === "blue"
+              ? "text-white"
+              : step.done
+                ? "text-[#15803d]"
+                : step.accent === "red"
+                  ? "text-[#dc2626]"
+                  : step.accent === "blue"
+                    ? "text-[#2b8bf2]"
+                    : "text-[#15803d]";
 
           return (
             <div key={step.id} className="flex items-center gap-1">
               {index > 0 && (
                 <ChevronRight
-                  className="h-3 w-3 shrink-0 text-slate-700"
+                  className="h-3 w-3 shrink-0 text-[#cfd1d6]"
                   aria-hidden="true"
                 />
               )}
@@ -304,12 +305,12 @@ export function JudgeTourBanner({
                 type="button"
                 onClick={() => void handleSelectStep(step.id)}
                 disabled={isLaunchingRun && step.id === 4 && !comparison}
-                className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] transition-colors disabled:opacity-50 ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 border px-2 py-0.5 font-mono text-[11px] transition-colors disabled:opacity-50 ${
                   isActive
                     ? activeClass
                     : step.done
-                      ? "border-[#1E293B] bg-[#090D16] text-slate-300 hover:border-[#334155] hover:text-slate-100"
-                      : "border-[#1E293B]/80 bg-[#090D16]/60 text-slate-400 hover:border-[#334155] hover:text-slate-200"
+                      ? "border-[#e6e7ea] bg-[#f6f7f9] text-[#14161c] hover:border-[#cfd1d6]"
+                      : "border-[#e6e7ea] bg-white text-[#555963] hover:border-[#cfd1d6] hover:text-[#14161c]"
                 }`}
               >
                 <StepIcon
@@ -326,7 +327,7 @@ export function JudgeTourBanner({
       {/* Right: Contextual 1-line guide + Next + Dismiss */}
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5">
         {currentMeta && (
-          <p className="hidden truncate text-[11px] text-slate-400 xl:block">
+          <p className="hidden truncate text-[12px] text-[#555963] xl:block">
             {currentMeta.caption}
           </p>
         )}
@@ -334,7 +335,7 @@ export function JudgeTourBanner({
         <button
           type="button"
           onClick={handleNext}
-          className="inline-flex shrink-0 items-center gap-1 rounded border border-[#1E293B] bg-[#121A2B] px-2 py-0.5 font-mono text-[10px] font-medium text-slate-200 transition-colors hover:border-emerald-500/40 hover:text-emerald-200"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[#14161c] bg-[#14161c] px-2.5 py-0.5 font-mono text-[10px] font-medium text-white transition-colors hover:border-[#2b8bf2] hover:bg-[#2b8bf2]"
         >
           <span>{activeStep === 4 ? "Restart" : "Next"}</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -345,7 +346,7 @@ export function JudgeTourBanner({
           onClick={onClose}
           aria-label="Dismiss guided tour"
           title="Dismiss guided tour (re-open anytime from the header)"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-transparent text-slate-500 transition-colors hover:border-[#1E293B] hover:bg-[#121A2B] hover:text-slate-300"
+          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center border border-transparent text-[#7b7f8a] transition-colors hover:border-[#e6e7ea] hover:bg-[#f6f7f9] hover:text-[#14161c]"
         >
           <X className="h-3.5 w-3.5" />
         </button>

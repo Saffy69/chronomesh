@@ -59,12 +59,12 @@ function CopyCodeButton({
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1 rounded border border-[#1E293B] bg-[#0D1320] px-1.5 py-0.5 font-mono text-[9px] text-slate-400 transition-colors hover:border-[#334155] hover:text-slate-200"
+      className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[9px] text-[#555963] transition-colors hover:border-[#cfd1d6] hover:text-[#14161c]"
     >
       {copied ? (
         <>
-          <Check className="h-2.5 w-2.5 text-emerald-400" />
-          <span className="text-emerald-400">Copied</span>
+          <Check className="h-2.5 w-2.5 text-[#15803d]" />
+          <span className="text-[#15803d]">Copied</span>
         </>
       ) : (
         <>
@@ -135,11 +135,11 @@ export function PolicyDiffTab() {
   return (
     <div className="space-y-3.5">
       {/* Header & Filter Bar */}
-      <section className="rounded-md border border-[#1E293B] bg-[#121A2B]/70 p-3">
+      <section className="border border-[#e6e7ea] bg-[#f6f7f9] p-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <Shield className="h-3.5 w-3.5 text-emerald-400" />
-            <h2 className="text-[12px] font-medium text-slate-100">
+            <Shield className="h-3.5 w-3.5 text-[#2b8bf2]" />
+            <h2 className="text-[13px] font-medium text-[#14161c]">
               Guardrail Policy Registry
             </h2>
           </div>
@@ -151,7 +151,7 @@ export function PolicyDiffTab() {
             }}
             disabled={isRefreshing}
             title="Refresh policies from engine"
-            className="inline-flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[9px] text-slate-400 transition-colors hover:border-[#334155] hover:text-slate-200 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[9px] text-[#555963] transition-colors hover:border-[#cfd1d6] hover:text-[#14161c] disabled:opacity-50"
           >
             <RefreshCw
               className={`h-2.5 w-2.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -160,20 +160,20 @@ export function PolicyDiffTab() {
           </button>
         </div>
 
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+        <p className="mt-1 text-[12px] leading-relaxed text-[#555963]">
           Typed JSON/YAML guardrails synthesized from winning counterfactual
           branches. Enabled policies hot-patch live runs automatically.
         </p>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] p-0.5 font-mono text-[10px]">
+          <div className="flex items-center gap-0.5 border border-[#e6e7ea] bg-white p-0.5 font-mono text-[10px]">
             <button
               type="button"
               onClick={() => setScope("scenario")}
-              className={`rounded px-2 py-0.5 transition-colors ${
+              className={`cursor-pointer px-2 py-0.5 transition-colors ${
                 scope === "scenario"
-                  ? "bg-[#121A2B] text-slate-100"
-                  : "text-slate-500 hover:text-slate-300"
+                  ? "bg-[#2b8bf2] text-white"
+                  : "text-[#555963] hover:text-[#14161c]"
               }`}
             >
               Scenario ({scenarioPolicies.length})
@@ -181,17 +181,17 @@ export function PolicyDiffTab() {
             <button
               type="button"
               onClick={() => setScope("all")}
-              className={`rounded px-2 py-0.5 transition-colors ${
+              className={`cursor-pointer px-2 py-0.5 transition-colors ${
                 scope === "all"
-                  ? "bg-[#121A2B] text-slate-100"
-                  : "text-slate-500 hover:text-slate-300"
+                  ? "bg-[#2b8bf2] text-white"
+                  : "text-[#555963] hover:text-[#14161c]"
               }`}
             >
               All ({policies.length})
             </button>
           </div>
 
-          <span className="font-mono text-[10px] tabular-nums text-emerald-400">
+          <span className="font-mono text-[10px] font-medium tabular-nums text-[#15803d]">
             {enabledCount} active
           </span>
         </div>
@@ -199,15 +199,15 @@ export function PolicyDiffTab() {
 
       {/* Policy Cards */}
       {visiblePolicies.length === 0 ? (
-        <div className="rounded-md border border-dashed border-[#1E293B] bg-[#090D16] px-3 py-6 text-center">
-          <p className="font-mono text-[11px] text-slate-400">
+        <div className="border border-dashed border-[#cfd1d6] bg-[#f6f7f9] px-3 py-6 text-center">
+          <p className="font-mono text-[11px] text-[#555963]">
             No synthesized guardrail policies yet
             {scope === "scenario" && activeScenarioId
               ? ` for ${activeScenarioId}`
               : ""}
             .
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[12px] text-[#7b7f8a]">
             Trigger a fault-injected run to synthesize a hot-patched policy and
             regression test automatically.
           </p>
@@ -215,7 +215,7 @@ export function PolicyDiffTab() {
             <button
               type="button"
               onClick={() => setScope("all")}
-              className="mt-3 rounded border border-[#1E293B] bg-[#121A2B] px-2.5 py-1 font-mono text-[10px] text-slate-300 hover:border-[#334155] hover:text-slate-100"
+              className="mt-3 cursor-pointer border border-[#e6e7ea] bg-white px-2.5 py-1 font-mono text-[10px] text-[#14161c] hover:border-[#2b8bf2] hover:text-[#2b8bf2]"
             >
               Show all {policies.length} policies
             </button>
@@ -286,32 +286,32 @@ function PolicyCard({
 
   return (
     <article
-      className={`rounded-md border bg-[#121A2B]/65 p-3 transition-colors ${
+      className={`border bg-white p-3 transition-colors ${
         policy.enabled
-          ? "border-emerald-500/35"
-          : "border-[#1E293B] opacity-75"
+          ? "border-[#86efac]"
+          : "border-[#e6e7ea] opacity-75"
       }`}
     >
       {/* Top Row: Name, Version, Toggle Switch */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="truncate text-[12px] font-medium text-slate-100">
+            <h3 className="truncate text-[12.5px] font-medium text-[#14161c]">
               {policy.name}
             </h3>
-            <span className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0 font-mono text-[9px] text-slate-400">
+            <span className="border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0 font-mono text-[9px] text-[#555963]">
               v{policy.version}
             </span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[9px]">
-            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-300">
+            <span className="border border-[#bfdbfe] bg-[#eff6ff] px-1.5 py-0.5 text-[#1d4ed8]">
               {getPolicyTypeLabel(policy.policy_type)}
             </span>
-            <span className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 text-slate-400">
+            <span className="border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 text-[#555963]">
               node:{policy.target_node_id}
             </span>
             {policy.source_breaker_reason && (
-              <span className="rounded border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-red-300">
+              <span className="border border-[#fecaca] bg-[#fef2f2] px-1.5 py-0.5 text-[#b91c1c]">
                 {policy.source_breaker_reason}
               </span>
             )}
@@ -328,36 +328,36 @@ function PolicyCard({
           onClick={() => {
             void handleToggle();
           }}
-          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/50 disabled:opacity-50 ${
+          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center border transition-colors focus:outline-none focus:ring-2 focus:ring-[#2b8bf2]/40 disabled:opacity-50 ${
             policy.enabled
-              ? "border-emerald-500/60 bg-emerald-500/30"
-              : "border-[#334155] bg-[#090D16]"
+              ? "border-[#2b8bf2] bg-[#2b8bf2]"
+              : "border-[#cfd1d6] bg-[#f6f7f9]"
           }`}
         >
           <span
-            className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
+            className={`inline-block h-3.5 w-3.5 transition-transform ${
               policy.enabled
-                ? "translate-x-4 bg-emerald-400"
-                : "translate-x-0.5 bg-slate-500"
+                ? "translate-x-4 bg-white"
+                : "translate-x-0.5 bg-[#7b7f8a]"
             }`}
           />
         </button>
       </div>
 
-      <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-2 text-[12px] leading-relaxed text-[#555963]">
         {policy.description}
       </p>
 
       {/* Code Viewer Mode Selector */}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] p-0.5 font-mono text-[10px]">
+        <div className="flex items-center gap-0.5 border border-[#e6e7ea] bg-[#f6f7f9] p-0.5 font-mono text-[10px]">
           <button
             type="button"
             onClick={() => setCodeView("diff")}
-            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1 px-2 py-0.5 transition-colors ${
               codeView === "diff"
-                ? "bg-[#121A2B] text-slate-100"
-                : "text-slate-500 hover:text-slate-300"
+                ? "bg-[#2b8bf2] text-white"
+                : "text-[#555963] hover:text-[#14161c]"
             }`}
           >
             <FileDiff className="h-2.5 w-2.5" />
@@ -366,10 +366,10 @@ function PolicyCard({
           <button
             type="button"
             onClick={() => setCodeView("yaml")}
-            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1 px-2 py-0.5 transition-colors ${
               codeView === "yaml"
-                ? "bg-[#121A2B] text-slate-100"
-                : "text-slate-500 hover:text-slate-300"
+                ? "bg-[#2b8bf2] text-white"
+                : "text-[#555963] hover:text-[#14161c]"
             }`}
           >
             <Code2 className="h-2.5 w-2.5" />
@@ -380,10 +380,10 @@ function PolicyCard({
             onClick={() => {
               void handleSelectPytest();
             }}
-            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1 px-2 py-0.5 transition-colors ${
               codeView === "pytest"
-                ? "bg-[#121A2B] text-slate-100"
-                : "text-slate-500 hover:text-slate-300"
+                ? "bg-[#2b8bf2] text-white"
+                : "text-[#555963] hover:text-[#14161c]"
             }`}
           >
             <FlaskConical className="h-2.5 w-2.5" />
@@ -406,7 +406,7 @@ function PolicyCard({
                   )
                 }
                 title="Download pytest regression test"
-                className="inline-flex items-center gap-1 rounded border border-[#1E293B] bg-[#0D1320] px-1.5 py-0.5 font-mono text-[9px] text-slate-400 transition-colors hover:border-[#334155] hover:text-slate-200"
+                className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[9px] text-[#555963] transition-colors hover:border-[#2b8bf2] hover:text-[#2b8bf2]"
               >
                 <Download className="h-2.5 w-2.5" />
                 .py
@@ -417,7 +417,7 @@ function PolicyCard({
       </div>
 
       {/* Viewer Surface */}
-      <div className="mt-2 overflow-hidden rounded border border-[#1E293B] bg-[#090D16]">
+      <div className="mt-2 overflow-hidden border border-[#e6e7ea] bg-[#f6f7f9]">
         {codeView === "diff" && (
           <div className="max-h-56 overflow-auto py-1.5 font-mono text-[10px] leading-relaxed">
             {diffLines.map((line, idx) => {
@@ -429,12 +429,12 @@ function PolicyCard({
               const isDel = !isHeader && line.startsWith("-");
 
               const lineClass = isHeader
-                ? "bg-slate-900/70 text-slate-500"
+                ? "bg-[#e6e7ea]/60 text-[#7b7f8a]"
                 : isAdd
-                  ? "bg-emerald-500/10 text-emerald-300"
+                  ? "bg-[#ecfdf3] text-[#15803d]"
                   : isDel
-                    ? "bg-red-500/10 text-red-300"
-                    : "text-slate-400";
+                    ? "bg-[#fef2f2] text-[#b91c1c]"
+                    : "text-[#555963]";
 
               return (
                 <div
@@ -449,7 +449,7 @@ function PolicyCard({
         )}
 
         {codeView === "yaml" && (
-          <pre className="max-h-56 overflow-auto p-2.5 font-mono text-[10px] leading-relaxed text-slate-200">
+          <pre className="max-h-56 overflow-auto p-2.5 font-mono text-[10px] leading-relaxed text-[#14161c]">
             {yaml}
           </pre>
         )}
@@ -457,16 +457,16 @@ function PolicyCard({
         {codeView === "pytest" && (
           <div className="max-h-60 overflow-auto p-2.5">
             {isLoadingRegression ? (
-              <div className="flex items-center justify-center gap-2 py-5 font-mono text-[10px] text-slate-400">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
+              <div className="flex items-center justify-center gap-2 py-5 font-mono text-[10px] text-[#555963]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2b8bf2]" />
                 <span>Generating pytest regression suite…</span>
               </div>
             ) : regressionError ? (
-              <p className="font-mono text-[10px] text-red-400">
+              <p className="font-mono text-[10px] text-[#b91c1c]">
                 {regressionError}
               </p>
             ) : regression ? (
-              <pre className="font-mono text-[10px] leading-relaxed text-emerald-100/90">
+              <pre className="font-mono text-[10px] leading-relaxed text-[#14161c]">
                 {regression.pytest_code}
               </pre>
             ) : null}

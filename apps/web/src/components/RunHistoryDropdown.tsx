@@ -35,38 +35,42 @@ function runStatusBadge(run: RunSummary): {
   dotClass: string;
   pillClass: string;
 } {
-  if (run.status === "running" || run.status === "healing" || run.status === "pending") {
+  if (
+    run.status === "running" ||
+    run.status === "healing" ||
+    run.status === "pending"
+  ) {
     return {
       label: run.status.toUpperCase(),
-      dotClass: "bg-amber-400 animate-pulse",
-      pillClass: "border-amber-500/35 bg-amber-500/12 text-amber-300",
+      dotClass: "bg-[#2b8bf2] animate-pulse",
+      pillClass: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
     };
   }
   if (run.status === "escalated" || run.status === "failed") {
     return {
       label: run.status.toUpperCase(),
-      dotClass: "bg-red-500",
-      pillClass: "border-red-500/35 bg-red-500/12 text-red-300",
+      dotClass: "bg-[#dc2626]",
+      pillClass: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
     };
   }
   if (run.healed_count > 0) {
     return {
       label: "HEALED",
-      dotClass: "bg-amber-400",
-      pillClass: "border-amber-500/35 bg-amber-500/12 text-amber-300",
+      dotClass: "bg-[#d97706]",
+      pillClass: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
     };
   }
   if (run.total_retries === 0) {
     return {
       label: "0-RETRY",
-      dotClass: "bg-emerald-400",
-      pillClass: "border-emerald-500/35 bg-emerald-500/12 text-emerald-300",
+      dotClass: "bg-[#15803d]",
+      pillClass: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
     };
   }
   return {
     label: "COMPLETED",
-    dotClass: "bg-emerald-400",
-    pillClass: "border-emerald-500/35 bg-emerald-500/12 text-emerald-300",
+    dotClass: "bg-[#15803d]",
+    pillClass: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
   };
 }
 
@@ -123,24 +127,24 @@ export function RunHistoryDropdown() {
         aria-expanded={open}
         aria-haspopup="listbox"
         title="Switch between persisted execution runs"
-        className={`flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[11px] transition-colors ${
+        className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 font-mono text-[11px] transition-colors ${
           open
-            ? "border-slate-500/60 bg-[#121A2B] text-slate-100"
-            : "border-[#1E293B] bg-[#090D16] text-slate-300 hover:border-[#334155] hover:bg-[#121A2B]"
+            ? "border-[#14161c] bg-[#f6f7f9] text-[#14161c]"
+            : "border-[#e6e7ea] bg-white text-[#555963] hover:border-[#cfd1d6] hover:bg-[#f6f7f9] hover:text-[#14161c]"
         }`}
       >
-        <History className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+        <History className="h-3.5 w-3.5 text-[#7b7f8a]" aria-hidden="true" />
         {activeBadge && (
           <span className={`h-1.5 w-1.5 rounded-full ${activeBadge.dotClass}`} />
         )}
         <span className="hidden sm:inline">
           {activeRun ? shortRunLabel(activeRun.run_id) : "Runs"}
         </span>
-        <span className="rounded bg-[#121A2B] px-1 py-0 text-[10px] tabular-nums text-slate-400">
+        <span className="bg-[#f6f7f9] px-1 py-0 text-[10px] tabular-nums text-[#7b7f8a]">
           {runs.length}
         </span>
         <ChevronDown
-          className={`h-3 w-3 text-slate-500 transition-transform ${
+          className={`h-3 w-3 text-[#7b7f8a] transition-transform ${
             open ? "rotate-180" : ""
           }`}
           aria-hidden="true"
@@ -151,20 +155,20 @@ export function RunHistoryDropdown() {
         <div
           role="listbox"
           aria-label="Execution run history"
-          className="absolute top-full right-0 z-50 mt-1.5 w-80 overflow-hidden rounded-md border border-[#1E293B] bg-[#0D1320] shadow-2xl"
+          className="absolute top-full right-0 z-50 mt-1.5 w-80 overflow-hidden border border-[#e6e7ea] bg-white shadow-[0_24px_48px_-20px_rgba(20,22,28,0.22)]"
         >
-          <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16] px-3 py-2">
-            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between border-b border-[#e6e7ea] bg-[#f6f7f9] px-3 py-2">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#555963]">
               Run History ({visibleRuns.length})
             </span>
-            <div className="flex items-center rounded border border-[#1E293B] bg-[#0D1320] p-0.5 font-mono text-[10px]">
+            <div className="flex items-center border border-[#e6e7ea] bg-white p-0.5 font-mono text-[10px]">
               <button
                 type="button"
                 onClick={() => setFilterByScenario(false)}
-                className={`rounded px-1.5 py-0.5 transition-colors ${
+                className={`cursor-pointer px-1.5 py-0.5 transition-colors ${
                   !filterByScenario
-                    ? "bg-[#121A2B] text-slate-100"
-                    : "text-slate-500 hover:text-slate-300"
+                    ? "bg-[#2b8bf2] text-white"
+                    : "text-[#7b7f8a] hover:text-[#14161c]"
                 }`}
               >
                 All
@@ -172,10 +176,10 @@ export function RunHistoryDropdown() {
               <button
                 type="button"
                 onClick={() => setFilterByScenario(true)}
-                className={`rounded px-1.5 py-0.5 transition-colors ${
+                className={`cursor-pointer px-1.5 py-0.5 transition-colors ${
                   filterByScenario
-                    ? "bg-[#121A2B] text-slate-100"
-                    : "text-slate-500 hover:text-slate-300"
+                    ? "bg-[#2b8bf2] text-white"
+                    : "text-[#7b7f8a] hover:text-[#14161c]"
                 }`}
               >
                 {SCENARIO_SHORT_LABELS[selectedScenarioId] ?? "Scenario"}
@@ -183,9 +187,9 @@ export function RunHistoryDropdown() {
             </div>
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#1E293B]/60">
+          <div className="max-h-80 divide-y divide-[#e6e7ea] overflow-y-auto">
             {visibleRuns.length === 0 ? (
-              <div className="px-3.5 py-6 text-center font-mono text-[11px] text-slate-500">
+              <div className="px-3.5 py-6 text-center font-mono text-[11px] text-[#7b7f8a]">
                 No execution runs recorded yet.
               </div>
             ) : (
@@ -206,22 +210,20 @@ export function RunHistoryDropdown() {
                       setOpen(false);
                       void selectRun(run.run_id);
                     }}
-                    className={`flex w-full flex-col gap-1.5 px-3 py-2.5 text-left transition-colors ${
-                      isSelected
-                        ? "bg-[#121A2B]"
-                        : "hover:bg-[#121A2B]/60"
+                    className={`flex w-full cursor-pointer flex-col gap-1.5 px-3 py-2.5 text-left transition-colors ${
+                      isSelected ? "bg-[#eff6ff]/70" : "hover:bg-[#f6f7f9]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[9px] uppercase text-slate-300">
+                        <span className="border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#555963]">
                           {scenarioLabel}
                         </span>
-                        <span className="truncate font-mono text-[11px] font-medium text-slate-200">
+                        <span className="truncate font-mono text-[11px] font-medium text-[#14161c]">
                           {shortRunLabel(run.run_id)}
                         </span>
                         {isShowcase && (
-                          <span className="rounded bg-emerald-500/15 px-1 py-0 font-mono text-[9px] text-emerald-300">
+                          <span className="bg-[#eff6ff] px-1 py-0 font-mono text-[9px] font-medium text-[#2b8bf2]">
                             SEEDED
                           </span>
                         )}
@@ -229,17 +231,17 @@ export function RunHistoryDropdown() {
 
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span
-                          className={`rounded border px-1.5 py-0 font-mono text-[9px] ${badge.pillClass}`}
+                          className={`border px-1.5 py-0 font-mono text-[9px] font-medium ${badge.pillClass}`}
                         >
                           {badge.label}
                         </span>
                         {isSelected && (
-                          <Check className="h-3 w-3 text-emerald-400" />
+                          <Check className="h-3 w-3 text-[#2b8bf2]" />
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between font-mono text-[10px] tabular-nums text-slate-500">
+                    <div className="flex items-center justify-between font-mono text-[10px] tabular-nums text-[#7b7f8a]">
                       <div className="flex items-center gap-2">
                         <span>{run.total_retries} retries</span>
                         <span>·</span>
@@ -247,7 +249,7 @@ export function RunHistoryDropdown() {
                         <span>·</span>
                         <span>{formatUsd(run.total_cost_usd)}</span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-slate-500">
+                      <span className="inline-flex items-center gap-1 text-[#7b7f8a]">
                         <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                         {formatRelativeTime(run.created_at)}
                       </span>

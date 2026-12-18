@@ -103,29 +103,29 @@ export function ChaosControlBar({
   return (
     <section
       aria-label="Scenario and chaos fault controls"
-      className="shrink-0 border-b border-[#1E293B] bg-[#0B111E]"
+      className="shrink-0 border-b border-[#e6e7ea] bg-[#f6f7f9]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
         {/* Left: Scenario Selector */}
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">
+            <Sparkles className="h-3.5 w-3.5 text-[#2b8bf2]" aria-hidden="true" />
+            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#7b7f8a]">
               Scenario
             </span>
           </div>
 
           {isLoadingInitial && scenarios.length === 0 ? (
             <div className="flex items-center gap-1.5">
-              <div className="h-7 w-28 animate-pulse rounded border border-[#1E293B] bg-[#121A2B]" />
-              <div className="h-7 w-24 animate-pulse rounded border border-[#1E293B] bg-[#121A2B]" />
-              <div className="h-7 w-24 animate-pulse rounded border border-[#1E293B] bg-[#121A2B]" />
+              <div className="h-8 w-28 animate-pulse border border-[#e6e7ea] bg-white" />
+              <div className="h-8 w-24 animate-pulse border border-[#e6e7ea] bg-white" />
+              <div className="h-8 w-24 animate-pulse border border-[#e6e7ea] bg-white" />
             </div>
           ) : (
             <div
               role="tablist"
               aria-label="Multi-agent scenarios"
-              className="flex items-center gap-0.5 rounded-md border border-[#1E293B] bg-[#090D16] p-0.5"
+              className="flex items-center gap-[3px] bg-[#2b8bf2] p-[3px]"
             >
               {scenarios.map((scenario) => {
                 const selected = scenario.scenario_id === selectedScenarioId;
@@ -137,10 +137,10 @@ export function ChaosControlBar({
                     aria-selected={selected}
                     title={`${scenario.name} (${scenario.category}) — ${scenario.description}`}
                     onClick={() => selectScenario(scenario.scenario_id)}
-                    className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                    className={`flex cursor-pointer items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium transition-colors ${
                       selected
-                        ? "bg-[#162033] text-slate-100 shadow-[inset_0_0_0_1px_rgba(56,189,248,0.28)]"
-                        : "text-slate-400 hover:bg-[#121A2B] hover:text-slate-200"
+                        ? "bg-white text-[#14161c]"
+                        : "text-white/90 hover:bg-white/15 hover:text-white"
                     }`}
                   >
                     <span className="whitespace-nowrap">
@@ -148,7 +148,7 @@ export function ChaosControlBar({
                     </span>
                     <span
                       className={`hidden font-mono text-[9px] uppercase xl:inline ${
-                        selected ? "text-sky-400" : "text-slate-600"
+                        selected ? "text-[#2b8bf2]" : "text-white/75"
                       }`}
                     >
                       {scenario.nodes.length}n
@@ -160,7 +160,7 @@ export function ChaosControlBar({
           )}
 
           <span
-            className="hidden h-4 w-px bg-[#1E293B] lg:inline-block"
+            className="hidden h-4 w-px bg-[#e6e7ea] lg:inline-block"
             aria-hidden="true"
           />
 
@@ -169,11 +169,11 @@ export function ChaosControlBar({
             <div className="mr-0.5 flex items-center gap-1">
               <Flame
                 className={`h-3.5 w-3.5 ${
-                  enabledFaults.length > 0 ? "text-red-400" : "text-slate-500"
+                  enabledFaults.length > 0 ? "text-[#dc2626]" : "text-[#7b7f8a]"
                 }`}
                 aria-hidden="true"
               />
-              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#7b7f8a]">
                 Chaos
               </span>
             </div>
@@ -184,10 +184,10 @@ export function ChaosControlBar({
               const isEnabled = enabledFaults.includes(fault.id);
               const activeClasses =
                 fault.accent === "red"
-                  ? "border-red-500/45 bg-red-500/12 text-red-200 hover:border-red-500/70"
-                  : "border-amber-500/45 bg-amber-500/12 text-amber-200 hover:border-amber-500/70";
+                  ? "border-[#fca5a5] bg-[#fef2f2] text-[#b91c1c] hover:border-[#f87171]"
+                  : "border-[#fcd34d] bg-[#fffbeb] text-[#b45309] hover:border-[#f59e0b]";
               const dotClasses =
-                fault.accent === "red" ? "bg-red-400" : "bg-amber-400";
+                fault.accent === "red" ? "bg-[#dc2626]" : "bg-[#d97706]";
 
               return (
                 <button
@@ -201,12 +201,12 @@ export function ChaosControlBar({
                       ? fault.description
                       : `${fault.label} is not wired for ${activeScenario?.name ?? "this scenario"}. Switch scenarios to test this fault.`
                   }
-                  className={`flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-[11px] transition-colors ${
+                  className={`flex items-center gap-1.5 border px-2 py-1 font-mono text-[11px] transition-colors ${
                     !isSupported
-                      ? "cursor-not-allowed border-[#1E293B]/60 bg-[#090D16]/60 text-slate-600 opacity-50"
+                      ? "cursor-not-allowed border-[#e6e7ea] bg-[#f6f7f9] text-[#b0b4be] opacity-60"
                       : isEnabled
-                        ? activeClasses
-                        : "border-[#1E293B] bg-[#090D16] text-slate-400 hover:border-[#334155] hover:text-slate-200"
+                        ? `cursor-pointer ${activeClasses}`
+                        : "cursor-pointer border-[#e6e7ea] bg-white text-[#555963] hover:border-[#cfd1d6] hover:text-[#14161c]"
                   }`}
                 >
                   {isEnabled ? (
@@ -216,12 +216,12 @@ export function ChaosControlBar({
                     />
                   ) : fault.accent === "red" ? (
                     <ShieldAlert
-                      className="h-3 w-3 text-slate-500"
+                      className="h-3 w-3 text-[#7b7f8a]"
                       aria-hidden="true"
                     />
                   ) : (
                     <Zap
-                      className="h-3 w-3 text-slate-500"
+                      className="h-3 w-3 text-[#7b7f8a]"
                       aria-hidden="true"
                     />
                   )}
@@ -235,7 +235,7 @@ export function ChaosControlBar({
                 type="button"
                 onClick={() => setEnabledFaults(defaultFaults)}
                 title="Restore default chaos faults for this scenario"
-                className="flex items-center gap-1 rounded border border-[#1E293B] bg-[#090D16] px-1.5 py-1 font-mono text-[10px] text-slate-400 transition-colors hover:border-[#334155] hover:text-slate-200"
+                className="flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-1 font-mono text-[10px] text-[#555963] transition-colors hover:border-[#cfd1d6] hover:text-[#14161c]"
               >
                 <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
                 Default
@@ -245,9 +245,9 @@ export function ChaosControlBar({
             {activeScenario && enabledFaults.length === 0 && (
               <span
                 title="No faults armed — workflow will execute cleanly without fault injection"
-                className="hidden items-center gap-1 font-mono text-[10px] text-slate-500 2xl:inline-flex"
+                className="hidden items-center gap-1 font-mono text-[10px] text-[#7b7f8a] 2xl:inline-flex"
               >
-                <AlertTriangle className="h-3 w-3 text-slate-600" />
+                <AlertTriangle className="h-3 w-3 text-[#7b7f8a]" />
                 Clean run
               </span>
             )}
