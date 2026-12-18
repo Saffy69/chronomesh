@@ -1,29 +1,43 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+@theme inline {
+  --font-sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
-  --cm-bg-canvas: #090d16;
-  --cm-bg-panel: #0d1320;
-  --cm-bg-elevated: #121a2b;
-  --cm-border: #1e293b;
-  --cm-border-strong: #334155;
-  --cm-text-primary: #e2e8f0;
-  --cm-text-secondary: #94a3b8;
-  --cm-text-muted: #64748b;
-  --cm-emerald: #10b981;
-  --cm-crimson: #ef4444;
-  --cm-amber: #f59e0b;
-  --cm-violet: #8b5cf6;
-  --cm-slate-pruned: #475569;
+  --font-sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --blue: #2b8bf2;
+  --blue-d: #1f78dc;
+  --ink: #14161c;
+  --body: #555963;
+  --mute: #7b7f8a;
+  --sublabel: #8b8e97;
+  --line: #e6e7ea;
+  --paper: #ffffff;
+  --surface: #f6f7f9;
+  --backdrop: #bdbdbd;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pad: clamp(16px, 1.25vw, 20px);
 }
 
 @layer base {
-  html,
+  html {
+    background-color: var(--backdrop);
+    scroll-behavior: smooth;
+  }
+
   body {
-    height: 100%;
-    background-color: var(--cm-bg-canvas);
-    color: var(--cm-text-primary);
-    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    background-color: var(--backdrop);
+    color: var(--ink);
+    font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -39,27 +53,136 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Override React Flow default light controls for the dark observability canvas. */
+/* Sky Tear editorial serif display helper */
+.st-serif {
+  font-family: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  font-weight: 340;
+  font-variation-settings: "opsz" 72, "wght" 340;
+  letter-spacing: -0.045em;
+}
+
+/* Sky Tear outer paper sheet framed by 6px white mat on #bdbdbd backdrop */
+.st-sheet {
+  max-width: 1480px;
+  margin: 0 auto;
+  background-color: var(--paper);
+  padding: 6px;
+  overflow-x: clip;
+}
+
+/* Masked line slide-up reveal */
+.st-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.st-line-inner {
+  display: block;
+  transform: translateY(108%);
+  transition: transform 1s var(--ease);
+  will-change: transform;
+}
+
+.st-in .st-line-inner {
+  transform: translateY(0);
+}
+
+.st-in .st-line-delay {
+  transition-delay: 90ms;
+}
+
+/* Staggered avatar pop-in */
+.st-avatar {
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.5s var(--ease);
+}
+
+.st-in .st-avatar {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Scroll-triggered rise reveal */
+.st-rise {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.85s var(--ease),
+    transform 0.85s var(--ease);
+  will-change: opacity, transform;
+}
+
+.st-in .st-rise,
+.st-rise.st-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Infinite marquee */
+@keyframes st-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.333333%, 0, 0);
+  }
+}
+
+.st-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: st-marquee 26s linear infinite;
+  will-change: transform;
+}
+
+.st-marquee-wrap:hover .st-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Menu button hover spread */
+.st-menu-lines {
+  display: block;
+  width: 22px;
+  height: 8px;
+  border-top: 1.5px solid #ffffff;
+  border-bottom: 1.5px solid #ffffff;
+  transition: height 0.35s var(--ease);
+}
+
+.st-menu-btn:hover .st-menu-lines,
+.st-menu-btn[aria-expanded="true"] .st-menu-lines {
+  height: 12px;
+}
+
+/* Sky Tear light architectural React Flow controls */
 .react-flow__controls {
-  background: var(--cm-bg-panel);
-  border: 1px solid var(--cm-border);
-  border-radius: 6px;
-  box-shadow: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0px;
+  box-shadow: 0 8px 24px -16px rgba(20, 22, 28, 0.25);
   overflow: hidden;
 }
 
 .react-flow__controls-button {
-  background: var(--cm-bg-panel);
-  border-bottom: 1px solid var(--cm-border);
-  color: var(--cm-text-secondary);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
   fill: currentColor;
   width: 28px;
   height: 28px;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
 
 .react-flow__controls-button:hover {
-  background: var(--cm-bg-elevated);
-  color: var(--cm-text-primary);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .react-flow__controls-button:last-child {
@@ -71,11 +194,13 @@
 }
 
 .react-flow__minimap {
-  background-color: var(--cm-bg-panel);
-  border: 1px solid var(--cm-border);
-  border-radius: 6px;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0px;
+  box-shadow: 0 8px 24px -16px rgba(20, 22, 28, 0.2);
 }
 
+/* DAG animations */
 @keyframes cm-breaker-pulse {
   0% {
     transform: scale(1);
@@ -106,9 +231,26 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .st-line-inner {
+    transform: none !important;
+    transition: none !important;
+  }
+  .st-avatar {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .st-rise {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .st-marquee-track {
+    animation: none !important;
+  }
   .cm-breaker-pulse,
   .cm-edge-dash {
-    animation: none;
+    animation: none !important;
   }
   .cm-edge-pulse-dot {
     display: none;
