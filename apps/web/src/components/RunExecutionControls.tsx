@@ -72,8 +72,8 @@ export function RunActionButtons({ engineOnline }: RunActionButtonsProps) {
         }
         className={`flex cursor-pointer items-center gap-1.5 border px-3.5 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
           hasActivePolicies
-            ? "border-[#cfd1d6] bg-white text-[#14161c] hover:border-[#14161c] hover:bg-[#f6f7f9]"
-            : "border-[#2b8bf2] bg-[#2b8bf2] text-white hover:border-[#1f78dc] hover:bg-[#1f78dc]"
+            ? "border-[var(--line-strong)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--surface)]"
+            : "border-[var(--cobalt)] bg-[var(--cobalt)] text-white hover:border-[var(--cobalt-hover)] hover:bg-[var(--cobalt-hover)]"
         }`}
       >
         {isBusy ? (
@@ -97,8 +97,8 @@ export function RunActionButtons({ engineOnline }: RunActionButtonsProps) {
         }
         className={`flex cursor-pointer items-center gap-1.5 border px-3.5 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
           hasActivePolicies
-            ? "border-[#2b8bf2] bg-[#2b8bf2] text-white hover:border-[#1f78dc] hover:bg-[#1f78dc]"
-            : "border-[#e6e7ea] bg-white text-[#7b7f8a]"
+            ? "border-[var(--cobalt)] bg-[var(--cobalt)] text-white hover:border-[var(--cobalt-hover)] hover:bg-[var(--cobalt-hover)]"
+            : "border-[var(--line)] bg-[var(--paper)] text-[var(--mute)]"
         }`}
       >
         {isBusy ? (
@@ -155,14 +155,14 @@ export function RunComparisonStrip({ engineOnline }: RunComparisonStripProps) {
 
   if (comparison) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e6e7ea] bg-white px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--paper)] px-4 py-2">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#15803d]">
+          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--emerald)]">
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             Self-Healing Verified
           </span>
 
-          <span className="h-3 w-px bg-[#e6e7ea]" aria-hidden="true" />
+          <span className="h-3 w-px bg-[var(--line)]" aria-hidden="true" />
 
           {/* Run #1 Pill */}
           <button
@@ -170,21 +170,21 @@ export function RunComparisonStrip({ engineOnline }: RunComparisonStripProps) {
             onClick={() => void selectRun(comparison.baselineRun.run_id)}
             className={`flex cursor-pointer items-center gap-1.5 border px-2 py-0.5 tabular-nums transition-colors ${
               comparison.isViewingBaseline
-                ? "border-[#f59e0b] bg-[#fffbeb] text-[#92400e]"
-                : "border-[#e6e7ea] bg-[#f6f7f9] text-[#555963] hover:border-[#cfd1d6] hover:text-[#14161c]"
+                ? "border-[var(--amber)] bg-[var(--amber-soft)] text-[var(--amber)]"
+                : "border-[var(--line)] bg-[var(--surface)] text-[var(--body)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
             }`}
           >
-            <span className="text-[10px] font-semibold uppercase text-[#b45309]">
+            <span className="text-[10px] font-semibold uppercase text-[var(--amber)]">
               Run #1
             </span>
             <span>{comparison.baselineRun.total_retries} retries</span>
-            <span className="text-[#cfd1d6]">·</span>
+            <span className="text-[var(--line-strong)]">·</span>
             <span>{formatLatencyMs(comparison.baselineRun.total_latency_ms)}</span>
-            <span className="text-[#cfd1d6]">·</span>
+            <span className="text-[var(--line-strong)]">·</span>
             <span>{formatUsd(comparison.baselineRun.total_cost_usd)}</span>
           </button>
 
-          <ArrowRight className="h-3 w-3 text-[#7b7f8a]" aria-hidden="true" />
+          <ArrowRight className="h-3 w-3 text-[var(--mute)]" aria-hidden="true" />
 
           {/* Run #2 Pill */}
           <button
@@ -192,36 +192,36 @@ export function RunComparisonStrip({ engineOnline }: RunComparisonStripProps) {
             onClick={() => void selectRun(comparison.verificationRun.run_id)}
             className={`flex cursor-pointer items-center gap-1.5 border px-2 py-0.5 tabular-nums transition-colors ${
               comparison.isViewingVerification
-                ? "border-[#15803d] bg-[#ecfdf3] text-[#14532d]"
-                : "border-[#e6e7ea] bg-[#f6f7f9] text-[#555963] hover:border-[#cfd1d6] hover:text-[#14161c]"
+                ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                : "border-[var(--line)] bg-[var(--surface)] text-[var(--body)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
             }`}
           >
-            <span className="text-[10px] font-semibold uppercase text-[#15803d]">
+            <span className="text-[10px] font-semibold uppercase text-[var(--emerald)]">
               Run #2
             </span>
             <span>{comparison.verificationRun.total_retries} retries</span>
-            <span className="text-[#cfd1d6]">·</span>
+            <span className="text-[var(--line-strong)]">·</span>
             <span>
               {formatLatencyMs(comparison.verificationRun.total_latency_ms)}
             </span>
-            <span className="text-[#cfd1d6]">·</span>
+            <span className="text-[var(--line-strong)]">·</span>
             <span>{formatUsd(comparison.verificationRun.total_cost_usd)}</span>
           </button>
         </div>
 
         {/* Delta Summary Badges */}
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] tabular-nums">
-          <span className="border border-[#bbf7d0] bg-[#ecfdf3] px-2 py-0.5 font-medium text-[#15803d]">
+          <span className="border border-[var(--emerald-border)] bg-[var(--emerald-soft)] px-2 py-0.5 font-medium text-[var(--emerald)]">
             -{comparison.retriesSaved}{" "}
             {comparison.retriesSaved === 1 ? "retry" : "retries"}
           </span>
           {comparison.latencyReductionPct > 0 && (
-            <span className="border border-[#bbf7d0] bg-[#ecfdf3] px-2 py-0.5 font-medium text-[#15803d]">
+            <span className="border border-[var(--emerald-border)] bg-[var(--emerald-soft)] px-2 py-0.5 font-medium text-[var(--emerald)]">
               -{formatPct(comparison.latencyReductionPct)} latency
             </span>
           )}
           {comparison.costSavedPct > 0 && (
-            <span className="border border-[#bbf7d0] bg-[#ecfdf3] px-2 py-0.5 font-medium text-[#15803d]">
+            <span className="border border-[var(--emerald-border)] bg-[var(--emerald-soft)] px-2 py-0.5 font-medium text-[var(--emerald)]">
               -{formatPct(comparison.costSavedPct)} token cost
             </span>
           )}
@@ -232,15 +232,15 @@ export function RunComparisonStrip({ engineOnline }: RunComparisonStripProps) {
 
   if (latestHealedRun && activeScenarioPolicies.length > 0 && !isRunStreaming) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e6e7ea] bg-white px-4 py-2">
-        <div className="flex items-center gap-2 text-[12px] text-[#555963]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--paper)] px-4 py-2">
+        <div className="flex items-center gap-2 text-[12px] text-[var(--body)]">
           <ShieldCheck
-            className="h-3.5 w-3.5 shrink-0 text-[#15803d]"
+            className="h-3.5 w-3.5 shrink-0 text-[var(--emerald)]"
             aria-hidden="true"
           />
           <span>
             Guardrail policy hot-patched from{" "}
-            <span className="font-mono font-medium text-[#14161c]">
+            <span className="font-mono font-medium text-[var(--ink)]">
               {latestHealedRun.run_id}
             </span>{" "}
             ({latestHealedRun.total_retries} retries,{" "}
@@ -264,7 +264,7 @@ export function RunComparisonStrip({ engineOnline }: RunComparisonStripProps) {
               async_mode: true,
             })
           }
-          className="cursor-pointer border border-[#2b8bf2] bg-[#2b8bf2] px-2.5 py-1 font-mono text-[10px] font-medium text-white transition-colors hover:bg-[#1f78dc] disabled:opacity-40"
+          className="cursor-pointer border border-[var(--cobalt)] bg-[var(--cobalt)] px-2.5 py-1 font-mono text-[10px] font-medium text-white transition-colors hover:bg-[var(--cobalt-hover)] disabled:opacity-40"
         >
           Verify Now →
         </button>

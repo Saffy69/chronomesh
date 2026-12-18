@@ -70,12 +70,12 @@ export function TelemetryHeader({
 
   const dotClass =
     connection.status === "connecting"
-      ? "bg-[#d97706]"
+      ? "bg-[var(--amber)]"
       : connection.status === "offline"
-        ? "bg-[#dc2626]"
+        ? "bg-[var(--crimson)]"
         : isDegraded
-          ? "bg-[#d97706]"
-          : "bg-[#15803d]";
+          ? "bg-[var(--amber)]"
+          : "bg-[var(--emerald)]";
 
   const statusLabel =
     connection.status === "connecting"
@@ -114,7 +114,7 @@ export function TelemetryHeader({
       : null;
 
   return (
-    <header className="flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#e6e7ea] bg-white px-4 py-2 lg:flex-nowrap">
+    <header className="flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--paper)] px-4 py-2 lg:flex-nowrap">
       {/* Left: Brand Identity */}
       <div className="flex shrink-0 items-center gap-2">
         <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export function TelemetryHeader({
             viewBox="0 0 18 18"
             fill="none"
             aria-hidden="true"
-            className="shrink-0 text-[#2b8bf2]"
+            className="shrink-0 text-[var(--cobalt)]"
           >
             <path
               d="M3 15V9.5C3 5.91 5.91 3 9.5 3H15"
@@ -133,22 +133,22 @@ export function TelemetryHeader({
               strokeLinecap="square"
             />
           </svg>
-          <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#14161c]">
+          <span className="text-[14px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
             ChronoMesh
           </span>
         </div>
 
         <span
-          className="hidden h-3.5 w-px bg-[#e6e7ea] xl:inline-block"
+          className="hidden h-3.5 w-px bg-[var(--line)] xl:inline-block"
           aria-hidden="true"
         />
 
-        <span className="hidden font-mono text-[10px] uppercase tracking-[0.12em] text-[#7b7f8a] xl:inline">
+        <span className="hidden font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--mute)] xl:inline">
           Control Plane
         </span>
 
         {isOnline && (
-          <span className="hidden border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[10px] text-[#7b7f8a] 2xl:inline">
+          <span className="hidden border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--mute)] 2xl:inline">
             v{connection.health.version}
           </span>
         )}
@@ -177,7 +177,7 @@ export function TelemetryHeader({
           }
         />
 
-        <span className="h-3.5 w-px bg-[#e6e7ea]" aria-hidden="true" />
+        <span className="h-3.5 w-px bg-[var(--line)]" aria-hidden="true" />
 
         <RoiMetricCell
           label="LATENCY"
@@ -191,7 +191,7 @@ export function TelemetryHeader({
           accent={latencyDeltaBadge ? "emerald" : "muted"}
         />
 
-        <span className="h-3.5 w-px bg-[#e6e7ea]" aria-hidden="true" />
+        <span className="h-3.5 w-px bg-[var(--line)]" aria-hidden="true" />
 
         <RoiMetricCell
           label="TOKEN COST"
@@ -205,31 +205,31 @@ export function TelemetryHeader({
           accent={costDeltaBadge ? "emerald" : "muted"}
         />
 
-        <span className="h-3.5 w-px bg-[#e6e7ea]" aria-hidden="true" />
+        <span className="h-3.5 w-px bg-[var(--line)]" aria-hidden="true" />
 
         <div
           title={`${activePoliciesForScenario} enabled for current scenario · ${activePoliciesTotal} enabled across all scenarios`}
           className="flex items-center gap-1.5"
         >
-          <span className="font-mono text-[10px] tracking-wider text-[#7b7f8a]">
+          <span className="font-mono text-[10px] tracking-wider text-[var(--mute)]">
             POLICIES
           </span>
           <span
             className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
               activePoliciesForScenario > 0
-                ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
-                : "border-[#e6e7ea] bg-[#f6f7f9] text-[#555963]"
+                ? "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                : "border-[var(--line)] bg-[var(--surface)] text-[var(--body)]"
             }`}
           >
             {activePoliciesForScenario > 0 && (
               <ShieldCheck
-                className="h-3 w-3 text-[#15803d]"
+                className="h-3 w-3 text-[var(--emerald)]"
                 aria-hidden="true"
               />
             )}
             {activePoliciesForScenario}
             {activePoliciesTotal !== activePoliciesForScenario && (
-              <span className="text-[10px] text-[#7b7f8a]">
+              <span className="text-[10px] text-[var(--mute)]">
                 /{activePoliciesTotal}
               </span>
             )}
@@ -243,14 +243,14 @@ export function TelemetryHeader({
 
         <div
           title={engineTooltip}
-          className="flex items-center gap-1.5 border border-[#e6e7ea] bg-[#f6f7f9] px-2 py-1"
+          className="flex items-center gap-1.5 border border-[var(--line)] bg-[var(--surface)] px-2 py-1"
         >
           <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
-          <span className="font-mono text-[10px] font-medium tracking-wide text-[#14161c]">
+          <span className="font-mono text-[10px] font-medium tracking-wide text-[var(--ink)]">
             {statusLabel}
           </span>
           {isOnline && (
-            <span className="hidden font-mono text-[10px] tabular-nums text-[#7b7f8a] 2xl:inline">
+            <span className="hidden font-mono text-[10px] tabular-nums text-[var(--mute)] 2xl:inline">
               {connection.latencyMs}ms
             </span>
           )}
@@ -262,7 +262,7 @@ export function TelemetryHeader({
           disabled={refreshing}
           aria-label="Refresh engine health"
           title="Probe engine /healthz"
-          className="flex h-7 w-7 cursor-pointer items-center justify-center border border-[#e6e7ea] bg-white text-[#7b7f8a] transition-colors hover:border-[#cfd1d6] hover:bg-[#f6f7f9] hover:text-[#14161c] disabled:opacity-50"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center border border-[var(--line)] bg-[var(--paper)] text-[var(--mute)] transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface)] hover:text-[var(--ink)] disabled:opacity-50"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -290,14 +290,14 @@ function RoiMetricCell({
 }: RoiMetricCellProps) {
   const valueClass =
     accent === "emerald"
-      ? "text-[#15803d]"
+      ? "text-[var(--emerald)]"
       : accent === "amber"
-        ? "text-[#b45309]"
-        : "text-[#14161c]";
+        ? "text-[var(--amber)]"
+        : "text-[var(--ink)]";
 
   return (
     <div className="flex items-center gap-1.5">
-      <span className="font-mono text-[10px] tracking-wider text-[#7b7f8a]">
+      <span className="font-mono text-[10px] tracking-wider text-[var(--mute)]">
         {label}
       </span>
       <span
@@ -308,7 +308,7 @@ function RoiMetricCell({
       {delta && (
         <span
           title={deltaTitle}
-          className="border border-[#bbf7d0] bg-[#ecfdf3] px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-[#15803d]"
+          className="border border-[var(--emerald-border)] bg-[var(--emerald-soft)] px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-[var(--emerald)]"
         >
           {delta}
         </span>

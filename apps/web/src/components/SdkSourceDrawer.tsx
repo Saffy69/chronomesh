@@ -68,7 +68,7 @@ function formatShortScenario(scenario: ScenarioSummary): string {
 function highlightPythonLine(line: string): ReactNode {
   const trimmed = line.trimStart();
   if (trimmed.startsWith("#")) {
-    return <span className="text-[#8b8e97]">{line}</span>;
+    return <span className="text-[var(--mute)]">{line}</span>;
   }
 
   if (trimmed.startsWith("@")) {
@@ -79,17 +79,17 @@ function highlightPythonLine(line: string): ReactNode {
       return (
         <>
           {indent}
-          <span className="font-semibold text-[#15803d]">{trimmed}</span>
+          <span className="font-semibold text-[var(--emerald)]">{trimmed}</span>
         </>
       );
     }
     return (
       <>
         {indent}
-        <span className="font-semibold text-[#15803d]">
+        <span className="font-semibold text-[var(--emerald)]">
           {trimmed.slice(0, parenIdx)}
         </span>
-        <span className="text-[#14161c]">{trimmed.slice(parenIdx)}</span>
+        <span className="text-[var(--ink)]">{trimmed.slice(parenIdx)}</span>
       </>
     );
   }
@@ -114,20 +114,20 @@ function highlightPythonLine(line: string): ReactNode {
     const [full, comment, str, ident, num] = match;
     if (comment) {
       nodes.push(
-        <span key={`c-${keyIdx++}`} className="text-[#8b8e97]">
+        <span key={`c-${keyIdx++}`} className="text-[var(--mute)]">
           {comment}
         </span>,
       );
     } else if (str) {
       nodes.push(
-        <span key={`s-${keyIdx++}`} className="text-[#b45309]">
+        <span key={`s-${keyIdx++}`} className="text-[var(--amber)]">
           {str}
         </span>,
       );
     } else if (ident) {
       if (PYTHON_KEYWORDS.has(ident)) {
         nodes.push(
-          <span key={`k-${keyIdx++}`} className="font-medium text-[#1f78dc]">
+          <span key={`k-${keyIdx++}`} className="font-medium text-[var(--cobalt)]">
             {ident}
           </span>,
         );
@@ -137,7 +137,7 @@ function highlightPythonLine(line: string): ReactNode {
         ident === "NodeContext"
       ) {
         nodes.push(
-          <span key={`m-${keyIdx++}`} className="font-medium text-[#15803d]">
+          <span key={`m-${keyIdx++}`} className="font-medium text-[var(--emerald)]">
             {ident}
           </span>,
         );
@@ -146,7 +146,7 @@ function highlightPythonLine(line: string): ReactNode {
       }
     } else if (num) {
       nodes.push(
-        <span key={`n-${keyIdx++}`} className="text-[#7c3aed]">
+        <span key={`n-${keyIdx++}`} className="text-[#a78bfa]">
           {num}
         </span>,
       );
@@ -275,25 +275,25 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Inspect @mesh.node Python SDK source"
-      className="fixed inset-0 z-50 flex justify-end bg-[#14161c]/40 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[var(--ink)]/40 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-3xl flex-col border-l border-[#e6e7ea] bg-white shadow-2xl"
+        className="flex h-full w-full max-w-3xl flex-col border-l border-[var(--line)] bg-[var(--paper)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Drawer Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#e6e7ea] bg-white px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] bg-[var(--paper)] px-5 py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <Code2 className="h-4 w-4 text-[#2b8bf2]" aria-hidden="true" />
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#14161c]">
+              <Code2 className="h-4 w-4 text-[var(--cobalt)]" aria-hidden="true" />
+              <h2 className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
                 Inspect{" "}
-                <span className="font-mono text-[#2b8bf2]">@mesh.node</span>{" "}
+                <span className="font-mono text-[var(--cobalt)]">@mesh.node</span>{" "}
                 Python SDK
               </h2>
             </div>
-            <p className="mt-0.5 text-[12px] text-[#555963]">
+            <p className="mt-0.5 text-[12px] text-[var(--body)]">
               Live server-served Python source for each multi-agent workflow —
               drop-in decorator instrumentation with zero vendor lock-in.
             </p>
@@ -303,15 +303,15 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="Close Python SDK source viewer"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-[#e6e7ea] bg-white text-[#555963] transition-colors hover:border-[#14161c] hover:text-[#14161c]"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-[var(--line)] bg-[var(--paper)] text-[var(--body)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Scenario Switcher + File Metadata Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e7ea] bg-[#f6f7f9] px-5 py-2.5">
-          <div className="flex flex-wrap items-center gap-[3px] bg-[#2b8bf2] p-[3px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-5 py-2.5">
+          <div className="flex flex-wrap items-center gap-[3px] bg-[var(--cobalt)] p-[3px]">
             {scenarios.map((scenario) => {
               const selected = scenario.scenario_id === viewingScenarioId;
               return (
@@ -321,8 +321,8 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
                   onClick={() => setViewingScenarioId(scenario.scenario_id)}
                   className={`cursor-pointer px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     selected
-                      ? "bg-white text-[#14161c]"
-                      : "text-white/90 hover:bg-white/15 hover:text-white"
+                      ? "bg-[var(--paper)] text-[var(--ink)]"
+                      : "text-white/90 hover:bg-[var(--paper)]/15 hover:text-white"
                   }`}
                 >
                   {formatShortScenario(scenario)}
@@ -336,7 +336,7 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
               <button
                 type="button"
                 onClick={jumpToDecorator}
-                className="cursor-pointer border border-[#bbf7d0] bg-[#ecfdf3] px-2 py-1 font-mono text-[10px] font-medium text-[#15803d] transition-colors hover:border-[#86efac]"
+                className="cursor-pointer border border-[var(--emerald-border)] bg-[var(--emerald-soft)] px-2 py-1 font-mono text-[10px] font-medium text-[var(--emerald)] transition-colors hover:border-[var(--emerald-border)]"
               >
                 {decoratorLineIndices.length} × @mesh.node ↓
               </button>
@@ -346,16 +346,16 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
               type="button"
               disabled={!activeSource}
               onClick={() => void handleCopy()}
-              className="flex cursor-pointer items-center gap-1.5 border border-[#e6e7ea] bg-white px-2.5 py-1 font-mono text-[11px] text-[#14161c] transition-colors hover:border-[#14161c] disabled:opacity-40"
+              className="flex cursor-pointer items-center gap-1.5 border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-40"
             >
               {copied ? (
                 <>
-                  <Check className="h-3 w-3 text-[#15803d]" />
-                  <span className="text-[#15803d]">Copied</span>
+                  <Check className="h-3 w-3 text-[var(--emerald)]" />
+                  <span className="text-[var(--emerald)]">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3 text-[#7b7f8a]" />
+                  <Copy className="h-3 w-3 text-[var(--mute)]" />
                   <span>Copy</span>
                 </>
               )}
@@ -365,39 +365,39 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
 
         {/* File Path Sub-bar */}
         {activeSource && (
-          <div className="flex items-center justify-between border-b border-[#e6e7ea] bg-white px-5 py-1.5 font-mono text-[11px]">
-            <div className="flex items-center gap-2 text-[#14161c]">
+          <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--paper)] px-5 py-1.5 font-mono text-[11px]">
+            <div className="flex items-center gap-2 text-[var(--ink)]">
               <FileCode2
-                className="h-3.5 w-3.5 text-[#7b7f8a]"
+                className="h-3.5 w-3.5 text-[var(--mute)]"
                 aria-hidden="true"
               />
               <span>apps/engine/app/scenarios/{activeSource.source_file}</span>
             </div>
-            <span className="tabular-nums text-[10px] text-[#7b7f8a]">
+            <span className="tabular-nums text-[10px] text-[var(--mute)]">
               {lines.length} lines · Python 3.12
             </span>
           </div>
         )}
 
         {/* Source Code Body */}
-        <div className="min-h-0 flex-1 overflow-auto bg-[#fafbfc] px-0 py-3 font-mono text-[12px] leading-[1.6]">
+        <div className="min-h-0 flex-1 overflow-auto bg-[var(--surface)] px-0 py-3 font-mono text-[12px] leading-[1.6]">
           {loading && !activeSource ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-[#555963]">
-              <Loader2 className="h-5 w-5 animate-spin text-[#2b8bf2]" />
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-[var(--body)]">
+              <Loader2 className="h-5 w-5 animate-spin text-[var(--cobalt)]" />
               <span className="font-mono text-[11px]">
                 Fetching scenario Python source from engine...
               </span>
             </div>
           ) : error ? (
-            <div className="m-5 border border-[#fecaca] bg-[#fef2f2] p-4 text-[12px] text-[#991b1b]">
+            <div className="m-5 border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-4 text-[12px] text-[var(--crimson)]">
               <p className="font-medium">Unable to load scenario source</p>
-              <p className="mt-1 font-mono text-[11px] text-[#b91c1c]">
+              <p className="mt-1 font-mono text-[11px] text-[var(--crimson)]">
                 {error}
               </p>
               <button
                 type="button"
                 onClick={() => void loadSource(viewingScenarioId, true)}
-                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 border border-[#fca5a5] bg-white px-2.5 py-1 font-mono text-[11px] text-[#b91c1c] hover:bg-[#fef2f2]"
+                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 border border-[var(--crimson-border)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[11px] text-[var(--crimson)] hover:bg-[var(--crimson-soft)]"
               >
                 <RefreshCw className="h-3 w-3" />
                 Retry
@@ -413,14 +413,14 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
                     ref={idx === firstDecoratorIdx ? firstDecoratorRef : null}
                     className={`flex px-4 ${
                       isDecorator
-                        ? "border-l-2 border-[#2b8bf2] bg-[#eff6ff]"
-                        : "border-l-2 border-transparent hover:bg-[#f1f3f6]"
+                        ? "border-l-2 border-[var(--cobalt)] bg-[var(--cobalt-soft)]"
+                        : "border-l-2 border-transparent hover:bg-[var(--surface-2)]"
                     }`}
                   >
-                    <span className="w-10 shrink-0 select-none pr-4 text-right tabular-nums text-[11px] text-[#8b8e97]">
+                    <span className="w-10 shrink-0 select-none pr-4 text-right tabular-nums text-[11px] text-[var(--mute)]">
                       {idx + 1}
                     </span>
-                    <pre className="whitespace-pre text-[#14161c]">
+                    <pre className="whitespace-pre text-[var(--ink)]">
                       {highlightPythonLine(line)}
                     </pre>
                   </div>
@@ -428,7 +428,7 @@ export function SdkSourceDrawer({ open, onClose }: SdkSourceDrawerProps) {
               })}
             </div>
           ) : (
-            <div className="flex h-full items-center justify-center text-[12px] text-[#7b7f8a]">
+            <div className="flex h-full items-center justify-center text-[12px] text-[var(--mute)]">
               Select a scenario to inspect its Python SDK source.
             </div>
           )}

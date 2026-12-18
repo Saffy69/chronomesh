@@ -38,24 +38,24 @@ function getOutcomeBadge(outcome: BranchOutcome): {
     case "promoted":
       return {
         label: "PROMOTED",
-        className: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
-        barClass: "bg-[#15803d]",
-        cardBorder: "border-[#86efac]",
+        className: "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
+        barClass: "bg-[var(--emerald)]",
+        cardBorder: "border-[var(--emerald-border)]",
       };
     case "failed":
       return {
         label: "FAILED",
-        className: "border-[#fecdd3] bg-[#fff1f2] text-[#be123c]",
-        barClass: "bg-[#e11d48]",
-        cardBorder: "border-[#fda4af]",
+        className: "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
+        barClass: "bg-[var(--crimson)]",
+        cardBorder: "border-[var(--crimson-border)]",
       };
     case "rejected":
     default:
       return {
         label: "PRUNED",
-        className: "border-[#e6e7ea] bg-[#f6f7f9] text-[#7b7f8a]",
-        barClass: "bg-[#94a3b8]",
-        cardBorder: "border-[#e6e7ea]",
+        className: "border-[var(--line)] bg-[var(--surface)] text-[var(--mute)]",
+        barClass: "bg-[var(--mute)]",
+        cardBorder: "border-[var(--line)]",
       };
   }
 }
@@ -63,14 +63,14 @@ function getOutcomeBadge(outcome: BranchOutcome): {
 function getCategoryStyle(category: OracleCheckResult["category"]): string {
   switch (category) {
     case "schema":
-      return "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]";
+      return "border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] text-[var(--cobalt)]";
     case "invariant":
-      return "border-[#fde68a] bg-[#fffbeb] text-[#b45309]";
+      return "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]";
     case "dry_run":
-      return "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]";
+      return "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]";
     case "budget":
     default:
-      return "border-[#e6e7ea] bg-[#f6f7f9] text-[#555963]";
+      return "border-[var(--line)] bg-[var(--surface)] text-[var(--body)]";
   }
 }
 
@@ -112,18 +112,18 @@ export function OracleScorecardTab() {
 
   if (sortedCards.length === 0) {
     return (
-      <section className="border border-[#e6e7ea] bg-[#f6f7f9] p-3.5">
+      <section className="border border-[var(--line)] bg-[var(--surface)] p-3.5">
         <div className="flex items-center gap-2">
-          <Scale className="h-3.5 w-3.5 text-[#2b8bf2]" />
-          <h2 className="text-[13px] font-medium text-[#14161c]">
+          <Scale className="h-3.5 w-3.5 text-[var(--cobalt)]" />
+          <h2 className="text-[13px] font-medium text-[var(--ink)]">
             Deterministic Verification Oracle
           </h2>
         </div>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-[#555963]">
+        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--body)]">
           Every counterfactual fork must clear hard schema, domain invariant,
           and sandbox dry-run gates before Pareto cost/latency ranking.
         </p>
-        <div className="mt-3 border border-dashed border-[#cfd1d6] bg-white px-3 py-5 text-center font-mono text-[11px] text-[#7b7f8a]">
+        <div className="mt-3 border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-3 py-5 text-center font-mono text-[11px] text-[var(--mute)]">
           {runDetail
             ? "No counterfactual forks scored on this run (passed cleanly in 0 retries)."
             : "Run a fault-injected scenario to inspect Oracle branch scorecards."}
@@ -135,33 +135,33 @@ export function OracleScorecardTab() {
   return (
     <div className="space-y-3.5">
       {/* Winner Summary Banner */}
-      <section className="border border-[#e6e7ea] bg-[#f6f7f9] p-3">
+      <section className="border border-[var(--line)] bg-[var(--surface)] p-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#2b8bf2]" />
-            <h2 className="text-[13px] font-medium text-[#14161c]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--cobalt)]" />
+            <h2 className="text-[13px] font-medium text-[var(--ink)]">
               Deterministic Oracle Summary
             </h2>
           </div>
-          <span className="border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#555963]">
+          <span className="border border-[var(--line)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--body)]">
             {passedGateCount}/{sortedCards.length} gates passed
           </span>
         </div>
 
         {promoted ? (
-          <div className="mt-2.5 border border-[#86efac] bg-[#ecfdf3] p-2.5">
+          <div className="mt-2.5 border border-[var(--emerald-border)] bg-[var(--emerald-soft)] p-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
-                <Award className="h-3.5 w-3.5 shrink-0 text-[#15803d]" />
-                <span className="truncate font-mono text-[11px] font-semibold text-[#14532d]">
+                <Award className="h-3.5 w-3.5 shrink-0 text-[var(--emerald)]" />
+                <span className="truncate font-mono text-[11px] font-semibold text-[var(--emerald)]">
                   {promoted.strategy_name}
                 </span>
               </div>
-              <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#15803d]">
+              <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[var(--emerald)]">
                 P={promoted.pareto_score.toFixed(2)}
               </span>
             </div>
-            <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-[#15803d]">
+            <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-[var(--emerald)]">
               <span>{promoted.branch_id}</span>
               <span>
                 {formatLatencyMs(promoted.latency_ms)} ·{" "}
@@ -170,7 +170,7 @@ export function OracleScorecardTab() {
             </div>
           </div>
         ) : (
-          <div className="mt-2.5 border border-[#fde68a] bg-[#fffbeb] p-2.5 font-mono text-[10px] text-[#b45309]">
+          <div className="mt-2.5 border border-[var(--amber-border)] bg-[var(--amber-soft)] p-2.5 font-mono text-[10px] text-[var(--amber)]">
             No branch cleared all deterministic verification gates — run
             escalated for human review.
           </div>
@@ -187,19 +187,19 @@ export function OracleScorecardTab() {
           return (
             <article
               key={`${card.branch_id}:${card.snapshot_id}`}
-              className={`border bg-white p-3 transition-colors ${
+              className={`border bg-[var(--paper)] p-3 transition-colors ${
                 isSelected
-                  ? "border-[#2b8bf2] ring-1 ring-[#2b8bf2]"
+                  ? "border-[var(--cobalt)] ring-1 ring-[var(--cobalt)]"
                   : visuals.cardBorder
               }`}
             >
               {/* Card Header */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="truncate text-[12.5px] font-medium text-[#14161c]">
+                  <div className="truncate text-[12.5px] font-medium text-[var(--ink)]">
                     {card.strategy_name}
                   </div>
-                  <div className="mt-0.5 truncate font-mono text-[10px] text-[#7b7f8a]">
+                  <div className="mt-0.5 truncate font-mono text-[10px] text-[var(--mute)]">
                     {card.branch_id}
                   </div>
                 </div>
@@ -210,7 +210,7 @@ export function OracleScorecardTab() {
                       void selectSnapshot(card.snapshot_id);
                     }}
                     title="Select branch terminal snapshot on canvas"
-                    className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[9px] text-[#555963] transition-colors hover:border-[#2b8bf2] hover:text-[#2b8bf2]"
+                    className="inline-flex cursor-pointer items-center gap-1 border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)] transition-colors hover:border-[var(--cobalt)] hover:text-[var(--cobalt)]"
                   >
                     <Crosshair className="h-2.5 w-2.5" />
                     Focus
@@ -231,20 +231,20 @@ export function OracleScorecardTab() {
               </div>
 
               {/* Pareto Score + Latency/Cost */}
-              <div className="mt-2.5 border border-[#e6e7ea] bg-[#f6f7f9] p-2">
+              <div className="mt-2.5 border border-[var(--line)] bg-[var(--surface)] p-2">
                 <div className="flex items-center justify-between font-mono text-[10px] tabular-nums">
-                  <span className="text-[#555963]">
+                  <span className="text-[var(--body)]">
                     Pareto Score{" "}
-                    <strong className="text-[#14161c]">
+                    <strong className="text-[var(--ink)]">
                       {card.pareto_score.toFixed(3)}
                     </strong>
                   </span>
-                  <span className="text-[#555963]">
+                  <span className="text-[var(--body)]">
                     {formatLatencyMs(card.latency_ms)} ·{" "}
                     {formatCostUsd(card.cost_usd)}
                   </span>
                 </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden bg-[#e6e7ea]">
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden bg-[var(--line)]">
                   <div
                     className={`h-full transition-all duration-300 ${visuals.barClass}`}
                     style={{ width: `${pct}%` }}
@@ -255,23 +255,23 @@ export function OracleScorecardTab() {
               {/* Check-by-Check Pass/Fail Matrix */}
               {card.checks.length > 0 && (
                 <div className="mt-2.5 space-y-1.5">
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-[#7b7f8a]">
+                  <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--mute)]">
                     Verification Checks ({card.checks.length})
                   </div>
-                  <div className="divide-y divide-[#e6e7ea] border border-[#e6e7ea] bg-[#f6f7f9]">
+                  <div className="divide-y divide-[var(--line)] border border-[var(--line)] bg-[var(--surface)]">
                     {card.checks.map((check, idx) => (
                       <div
                         key={`${check.check_name}:${idx}`}
                         className="flex items-start gap-2 px-2.5 py-2"
                       >
                         {check.passed ? (
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803d]" />
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--emerald)]" />
                         ) : (
-                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#dc2626]" />
+                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--crimson)]" />
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-medium text-[#14161c]">
+                            <span className="font-mono text-[10px] font-medium text-[var(--ink)]">
                               {check.check_name}
                             </span>
                             <span
@@ -280,7 +280,7 @@ export function OracleScorecardTab() {
                               {check.category}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-snug text-[#555963]">
+                          <p className="mt-0.5 text-[11px] leading-snug text-[var(--body)]">
                             {check.detail}
                           </p>
                         </div>
@@ -302,8 +302,8 @@ function GatePill({ label, passed }: { label: string; passed: boolean }) {
     <div
       className={`flex items-center justify-center gap-1 border px-1.5 py-1 ${
         passed
-          ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
-          : "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]"
+          ? "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+          : "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]"
       }`}
     >
       {passed ? (

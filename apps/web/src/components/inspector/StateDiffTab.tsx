@@ -60,38 +60,38 @@ function getStatusPillClasses(status: NodeStatus): {
     case "promoted":
       return {
         label: "PROMOTED",
-        className: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+        className: "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
       };
     case "breaker_tripped":
       return {
         label: "BREAKER TRIPPED",
-        className: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
+        className: "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
       };
     case "fork_running":
       return {
         label: "FORKING",
-        className: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+        className: "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]",
       };
     case "running":
       return {
         label: "RUNNING",
-        className: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
+        className: "border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] text-[var(--cobalt)]",
       };
     case "rejected":
       return {
         label: "PRUNED",
-        className: "border-[#e6e7ea] bg-[#f6f7f9] text-[#7b7f8a]",
+        className: "border-[var(--line)] bg-[var(--surface)] text-[var(--mute)]",
       };
     case "failed":
       return {
         label: "FAILED",
-        className: "border-[#fecdd3] bg-[#fff1f2] text-[#be123c]",
+        className: "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
       };
     case "healthy":
     default:
       return {
         label: "HEALTHY",
-        className: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+        className: "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
       };
   }
 }
@@ -104,22 +104,22 @@ function getDiffKindStyles(kind: SnapshotDiffEntry["kind"]): {
   switch (kind) {
     case "added":
       return {
-        badge: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+        badge: "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
         label: "ADDED",
-        border: "border-[#bbf7d0]",
+        border: "border-[var(--emerald-border)]",
       };
     case "removed":
       return {
-        badge: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
+        badge: "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
         label: "REMOVED",
-        border: "border-[#fecaca]",
+        border: "border-[var(--crimson-border)]",
       };
     case "changed":
     default:
       return {
-        badge: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+        badge: "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]",
         label: "CHANGED",
-        border: "border-[#fde68a]",
+        border: "border-[var(--amber-border)]",
       };
   }
 }
@@ -147,12 +147,12 @@ function CopyButton({
       type="button"
       onClick={handleCopy}
       title={label}
-      className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#555963] transition-colors hover:border-[#cfd1d6] hover:text-[#14161c]"
+      className="inline-flex cursor-pointer items-center gap-1 border border-[var(--line)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--body)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
     >
       {copied ? (
         <>
-          <Check className="h-3 w-3 text-[#15803d]" />
-          <span className="text-[#15803d]">Copied</span>
+          <Check className="h-3 w-3 text-[var(--emerald)]" />
+          <span className="text-[var(--emerald)]">Copied</span>
         </>
       ) : (
         <>
@@ -193,8 +193,8 @@ export function StateDiffTab({
 
   if (isLoadingSnapshot && !snapshot) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#7b7f8a]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#2b8bf2]" />
+      <div className="flex flex-col items-center justify-center gap-2 py-12 text-[var(--mute)]">
+        <Loader2 className="h-4 w-4 animate-spin text-[var(--cobalt)]" />
         <span className="font-mono text-[11px]">Loading snapshot checkpoint…</span>
       </div>
     );
@@ -203,16 +203,16 @@ export function StateDiffTab({
   if (!snapshot) {
     return (
       <div className="space-y-4">
-        <section className="border border-[#e6e7ea] bg-[#f6f7f9] p-3.5">
-          <h2 className="text-[13px] font-medium text-[#14161c]">
+        <section className="border border-[var(--line)] bg-[var(--surface)] p-3.5">
+          <h2 className="text-[13px] font-medium text-[var(--ink)]">
             State Time-Machine
           </h2>
-          <p className="mt-1 text-[12px] leading-relaxed text-[#555963]">
+          <p className="mt-1 text-[12px] leading-relaxed text-[var(--body)]">
             Select any snapshot node on the DAG canvas to inspect its immutable
             SHA-256 checkpoint, side-by-side memory delta, tool call arguments,
             or fork manually from that exact state.
           </p>
-          <div className="mt-3 border border-dashed border-[#cfd1d6] bg-white px-3 py-5 text-center font-mono text-[11px] text-[#7b7f8a]">
+          <div className="mt-3 border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-3 py-5 text-center font-mono text-[11px] text-[var(--mute)]">
             No snapshot selected
           </div>
         </section>
@@ -235,22 +235,22 @@ export function StateDiffTab({
   return (
     <div className="space-y-3.5">
       {/* Snapshot Identity & SHA-256 Header */}
-      <section className="border border-[#e6e7ea] bg-[#f6f7f9] p-3">
+      <section className="border border-[var(--line)] bg-[var(--surface)] p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-[10px] text-[#7b7f8a]">
+              <span className="font-mono text-[10px] text-[var(--mute)]">
                 STEP {snapshot.step_index}
               </span>
-              <span className="text-[#cfd1d6]">·</span>
-              <span className="truncate font-mono text-[10px] text-[#555963]">
+              <span className="text-[var(--line-strong)]">·</span>
+              <span className="truncate font-mono text-[10px] text-[var(--body)]">
                 {snapshot.node_id}
               </span>
             </div>
-            <h2 className="mt-0.5 truncate text-[14px] font-semibold tracking-tight text-[#14161c]">
+            <h2 className="mt-0.5 truncate text-[14px] font-semibold tracking-tight text-[var(--ink)]">
               {matchingNode?.label ?? snapshot.node_id}
             </h2>
-            <p className="mt-0.5 truncate text-[12px] text-[#555963]">
+            <p className="mt-0.5 truncate text-[12px] text-[var(--body)]">
               {snapshot.agent_role}
             </p>
           </div>
@@ -262,12 +262,12 @@ export function StateDiffTab({
         </div>
 
         {/* Content-addressed SHA-256 Badge */}
-        <div className="mt-2.5 flex items-center justify-between gap-2 border border-[#e6e7ea] bg-white px-2.5 py-1.5">
+        <div className="mt-2.5 flex items-center justify-between gap-2 border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <Hash className="h-3 w-3 shrink-0 text-[#2b8bf2]" />
+            <Hash className="h-3 w-3 shrink-0 text-[var(--cobalt)]" />
             <span
               title={`sha256:${snapshot.content_hash}`}
-              className="truncate font-mono text-[10px] text-[#14161c]"
+              className="truncate font-mono text-[10px] text-[var(--ink)]"
             >
               sha256:{snapshot.content_hash.slice(0, 16)}…
               {snapshot.content_hash.slice(-6)}
@@ -278,29 +278,29 @@ export function StateDiffTab({
 
         {/* Branch & Parent Time-Travel Lineage */}
         <div className="mt-2.5 grid grid-cols-2 gap-1.5 font-mono text-[10px]">
-          <div className="flex items-center justify-between gap-1 border border-[#e6e7ea] bg-white px-2 py-1">
-            <span className="flex items-center gap-1 text-[#7b7f8a]">
-              <GitBranch className="h-3 w-3 text-[#7b7f8a]" />
+          <div className="flex items-center justify-between gap-1 border border-[var(--line)] bg-[var(--paper)] px-2 py-1">
+            <span className="flex items-center gap-1 text-[var(--mute)]">
+              <GitBranch className="h-3 w-3 text-[var(--mute)]" />
               branch
             </span>
             <span
               title={snapshot.branch_id}
               className={`truncate font-medium ${
                 snapshot.branch_kind === "manual_fork"
-                  ? "text-[#2b8bf2]"
+                  ? "text-[var(--cobalt)]"
                   : snapshot.branch_kind === "counterfactual"
-                    ? "text-[#b45309]"
-                    : "text-[#14161c]"
+                    ? "text-[var(--amber)]"
+                    : "text-[var(--ink)]"
               }`}
             >
               {snapshot.branch_id}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-1 border border-[#e6e7ea] bg-white px-2 py-1">
-            <span className="text-[#7b7f8a]">model</span>
+          <div className="flex items-center justify-between gap-1 border border-[var(--line)] bg-[var(--paper)] px-2 py-1">
+            <span className="text-[var(--mute)]">model</span>
             <span
               title={snapshot.model_id}
-              className="truncate text-[#14161c]"
+              className="truncate text-[var(--ink)]"
             >
               {snapshot.model_id}
             </span>
@@ -313,20 +313,20 @@ export function StateDiffTab({
             onClick={() => {
               void selectSnapshot(parentSnapshotId);
             }}
-            className="mt-2 flex w-full cursor-pointer items-center justify-between border border-[#e6e7ea] bg-white px-2.5 py-1.5 font-mono text-[10px] text-[#555963] transition-colors hover:border-[#2b8bf2] hover:text-[#14161c]"
+            className="mt-2 flex w-full cursor-pointer items-center justify-between border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--body)] transition-colors hover:border-[var(--cobalt)] hover:text-[var(--ink)]"
           >
             <span className="flex items-center gap-1.5">
-              <ArrowLeft className="h-3 w-3 text-[#2b8bf2]" />
+              <ArrowLeft className="h-3 w-3 text-[var(--cobalt)]" />
               Jump to parent snapshot
             </span>
-            <span className="truncate text-[#14161c]">
+            <span className="truncate text-[var(--ink)]">
               {parentSnapshotId.slice(0, 14)}…
             </span>
           </button>
         )}
 
         {/* Telemetry Strip */}
-        <div className="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-[#e6e7ea] pt-2.5 font-mono tabular-nums">
+        <div className="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-[var(--line)] pt-2.5 font-mono tabular-nums">
           <TelemetryCell
             label="Latency"
             value={formatLatencyMs(snapshot.telemetry.latency_ms)}
@@ -353,12 +353,12 @@ export function StateDiffTab({
 
       {/* Error Message Fallback */}
       {!breakerEvent && snapshot.error_message && (
-        <section className="border border-[#fecaca] bg-[#fef2f2] p-3">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#b91c1c]">
+        <section className="border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-3">
+          <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--crimson)]">
             <ShieldAlert className="h-3.5 w-3.5" />
             <span>Execution Error</span>
           </div>
-          <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[#991b1b]">
+          <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-[var(--crimson)]">
             {snapshot.error_message}
           </p>
         </section>
@@ -368,9 +368,9 @@ export function StateDiffTab({
       {forkEditorSlot}
 
       {/* Payload / Diff Inspector */}
-      <section className="border border-[#e6e7ea] bg-[#f6f7f9] p-3">
+      <section className="border border-[var(--line)] bg-[var(--surface)] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-0.5 border border-[#e6e7ea] bg-white p-0.5 font-mono text-[10px]">
+          <div className="flex items-center gap-0.5 border border-[var(--line)] bg-[var(--paper)] p-0.5 font-mono text-[10px]">
             <ModeButton
               active={viewMode === "diff"}
               onClick={() => setViewMode("diff")}
@@ -396,13 +396,13 @@ export function StateDiffTab({
           {viewMode === "diff" && memoryDiff.length > 0 && (
             <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium tabular-nums">
               {addedCount > 0 && (
-                <span className="text-[#15803d]">+{addedCount}</span>
+                <span className="text-[var(--emerald)]">+{addedCount}</span>
               )}
               {changedCount > 0 && (
-                <span className="text-[#b45309]">~{changedCount}</span>
+                <span className="text-[var(--amber)]">~{changedCount}</span>
               )}
               {removedCount > 0 && (
-                <span className="text-[#b91c1c]">-{removedCount}</span>
+                <span className="text-[var(--crimson)]">-{removedCount}</span>
               )}
             </div>
           )}
@@ -447,14 +447,14 @@ function TelemetryCell({
   return (
     <div
       title={title}
-      className="border border-[#e6e7ea] bg-white px-2 py-1"
+      className="border border-[var(--line)] bg-[var(--paper)] px-2 py-1"
     >
-      <div className="text-[9px] uppercase tracking-wider text-[#7b7f8a]">
+      <div className="text-[9px] uppercase tracking-wider text-[var(--mute)]">
         {label}
       </div>
       <div
         className={`mt-0.5 truncate text-[11px] font-semibold ${
-          accent === "amber" ? "text-[#b45309]" : "text-[#14161c]"
+          accent === "amber" ? "text-[var(--amber)]" : "text-[var(--ink)]"
         }`}
       >
         {value}
@@ -478,8 +478,8 @@ function ModeButton({
       onClick={onClick}
       className={`cursor-pointer px-2 py-1 transition-colors ${
         active
-          ? "bg-[#2b8bf2] text-white"
-          : "text-[#555963] hover:text-[#14161c]"
+          ? "bg-[var(--cobalt)] text-white"
+          : "text-[var(--body)] hover:text-[var(--ink)]"
       }`}
     >
       {label}
@@ -489,44 +489,44 @@ function ModeButton({
 
 function BreakerDiagnosticCard({ event }: { event: BreakerEvent }) {
   return (
-    <section className="border border-[#fca5a5] bg-[#fef2f2] p-3">
+    <section className="border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#b91c1c]">
-          <ShieldAlert className="h-3.5 w-3.5 text-[#dc2626]" />
+        <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--crimson)]">
+          <ShieldAlert className="h-3.5 w-3.5 text-[var(--crimson)]" />
           <span>Circuit Breaker Halted</span>
         </div>
-        <span className="border border-[#fecaca] bg-white px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#b91c1c]">
+        <span className="border border-[var(--crimson-border)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[var(--crimson)]">
           rewind -{event.recommended_rewind_depth}
         </span>
       </div>
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-        <span className="border border-[#fecaca] bg-white px-1.5 py-0.5 text-[#b91c1c]">
+        <span className="border border-[var(--crimson-border)] bg-[var(--paper)] px-1.5 py-0.5 text-[var(--crimson)]">
           {event.reason}
         </span>
-        <span className="border border-[#e6e7ea] bg-white px-1.5 py-0.5 text-[#14161c]">
+        <span className="border border-[var(--line)] bg-[var(--paper)] px-1.5 py-0.5 text-[var(--ink)]">
           {event.invariant_name}
         </span>
       </div>
 
-      <p className="mt-2 text-[12px] leading-relaxed text-[#7f1d1d]">
+      <p className="mt-2 text-[12px] leading-relaxed text-[var(--crimson)]">
         {event.diagnostic_summary}
       </p>
 
       <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <div className="min-w-0 border border-[#fecaca] bg-white p-2">
-          <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#b91c1c]">
+        <div className="min-w-0 border border-[var(--crimson-border)] bg-[var(--paper)] p-2">
+          <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[var(--crimson)]">
             Observed
           </div>
-          <pre className="mt-1 max-h-28 overflow-auto font-mono text-[10px] leading-snug text-[#991b1b]">
+          <pre className="mt-1 max-h-28 overflow-auto font-mono text-[10px] leading-snug text-[var(--crimson)]">
             {formatJsonCompact(event.observed_value)}
           </pre>
         </div>
-        <div className="min-w-0 border border-[#bbf7d0] bg-white p-2">
-          <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#15803d]">
+        <div className="min-w-0 border border-[var(--emerald-border)] bg-[var(--paper)] p-2">
+          <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[var(--emerald)]">
             Expected Contract
           </div>
-          <pre className="mt-1 max-h-28 overflow-auto font-mono text-[10px] leading-snug text-[#14532d]">
+          <pre className="mt-1 max-h-28 overflow-auto font-mono text-[10px] leading-snug text-[var(--emerald)]">
             {formatJsonCompact(event.expected_contract)}
           </pre>
         </div>
@@ -546,8 +546,8 @@ function MemoryDiffView({
 }) {
   if (entries.length === 0) {
     return (
-      <div className="border border-dashed border-[#cfd1d6] bg-white px-3 py-4 text-center">
-        <p className="font-mono text-[11px] text-[#555963]">
+      <div className="border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-3 py-4 text-center">
+        <p className="font-mono text-[11px] text-[var(--body)]">
           {hasParent
             ? "No memory keys changed relative to parent snapshot."
             : "Root checkpoint — no parent snapshot to diff against."}
@@ -555,7 +555,7 @@ function MemoryDiffView({
         <button
           type="button"
           onClick={onShowFullState}
-          className="mt-2 cursor-pointer border border-[#e6e7ea] bg-[#f6f7f9] px-2.5 py-1 font-mono text-[10px] text-[#14161c] transition-colors hover:border-[#2b8bf2] hover:text-[#2b8bf2]"
+          className="mt-2 cursor-pointer border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] text-[var(--ink)] transition-colors hover:border-[var(--cobalt)] hover:text-[var(--cobalt)]"
         >
           Inspect full memory_state JSON
         </button>
@@ -570,12 +570,12 @@ function MemoryDiffView({
         return (
           <div
             key={`${entry.kind}:${entry.path}`}
-            className={`overflow-hidden border bg-white ${styles.border}`}
+            className={`overflow-hidden border bg-[var(--paper)] ${styles.border}`}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[#e6e7ea] bg-[#f6f7f9] px-2.5 py-1.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5">
               <span
                 title={entry.path}
-                className="truncate font-mono text-[11px] font-medium text-[#14161c]"
+                className="truncate font-mono text-[11px] font-medium text-[var(--ink)]"
               >
                 {entry.path}
               </span>
@@ -586,18 +586,18 @@ function MemoryDiffView({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 divide-x divide-[#e6e7ea]">
+            <div className="grid grid-cols-2 divide-x divide-[var(--line)]">
               <div className="min-w-0 p-2">
-                <div className="font-mono text-[9px] uppercase tracking-wider text-[#7b7f8a]">
+                <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--mute)]">
                   Before
                 </div>
                 <pre
                   className={`mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-snug ${
                     entry.kind === "removed"
-                      ? "text-[#b91c1c]"
+                      ? "text-[var(--crimson)]"
                       : entry.kind === "added"
-                        ? "text-[#b0b4be]"
-                        : "text-[#555963]"
+                        ? "text-[var(--mute)]"
+                        : "text-[var(--body)]"
                   }`}
                 >
                   {entry.kind === "added"
@@ -607,16 +607,16 @@ function MemoryDiffView({
               </div>
 
               <div className="min-w-0 p-2">
-                <div className="font-mono text-[9px] uppercase tracking-wider text-[#7b7f8a]">
+                <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--mute)]">
                   After
                 </div>
                 <pre
                   className={`mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-snug ${
                     entry.kind === "added"
-                      ? "text-[#15803d]"
+                      ? "text-[var(--emerald)]"
                       : entry.kind === "changed"
-                        ? "text-[#b45309]"
-                        : "text-[#b0b4be]"
+                        ? "text-[var(--amber)]"
+                        : "text-[var(--mute)]"
                   }`}
                 >
                   {entry.kind === "removed"
@@ -637,12 +637,12 @@ function FullStateView({ snapshot }: { snapshot: StateSnapshot }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] text-[#555963]">
+        <span className="font-mono text-[10px] text-[var(--body)]">
           memory_state ({Object.keys(snapshot.memory_state).length} keys)
         </span>
         <CopyButton value={formatted} label="Copy JSON" />
       </div>
-      <pre className="max-h-72 overflow-auto border border-[#e6e7ea] bg-white p-2.5 font-mono text-[10px] leading-relaxed text-[#14161c]">
+      <pre className="max-h-72 overflow-auto border border-[var(--line)] bg-[var(--paper)] p-2.5 font-mono text-[10px] leading-relaxed text-[var(--ink)]">
         {formatted}
       </pre>
     </div>
@@ -654,7 +654,7 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
 
   if (!tool_call && !tool_result) {
     return (
-      <div className="border border-dashed border-[#cfd1d6] bg-white px-3 py-4 text-center font-mono text-[11px] text-[#7b7f8a]">
+      <div className="border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-3 py-4 text-center font-mono text-[11px] text-[var(--mute)]">
         No tool invocation recorded on this step.
       </div>
     );
@@ -663,14 +663,14 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
   return (
     <div className="space-y-3">
       {tool_call && (
-        <div className="space-y-2 border border-[#e6e7ea] bg-white p-2.5">
+        <div className="space-y-2 border border-[var(--line)] bg-[var(--paper)] p-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#14161c]">
-              <Wrench className="h-3.5 w-3.5 text-[#2b8bf2]" />
+            <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--ink)]">
+              <Wrench className="h-3.5 w-3.5 text-[var(--cobalt)]" />
               <span>{tool_call.tool_name}</span>
             </div>
             {tool_call.applied_policy_ids.length > 0 && (
-              <span className="border border-[#bbf7d0] bg-[#ecfdf3] px-1.5 py-0.5 font-mono text-[9px] text-[#15803d]">
+              <span className="border border-[var(--emerald-border)] bg-[var(--emerald-soft)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--emerald)]">
                 {tool_call.applied_policy_ids.length} policy patched
               </span>
             )}
@@ -681,7 +681,7 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
               {tool_call.applied_policy_ids.map((id) => (
                 <span
                   key={id}
-                  className="border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[9px] text-[#555963]"
+                  className="border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)]"
                 >
                   {id}
                 </span>
@@ -690,19 +690,19 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
           )}
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="min-w-0 border border-[#e6e7ea] bg-[#f6f7f9] p-2">
-              <div className="font-mono text-[9px] uppercase tracking-wider text-[#7b7f8a]">
+            <div className="min-w-0 border border-[var(--line)] bg-[var(--surface)] p-2">
+              <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--mute)]">
                 raw_args
               </div>
-              <pre className="mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-[#14161c]">
+              <pre className="mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-[var(--ink)]">
                 {formatJsonCompact(tool_call.raw_args)}
               </pre>
             </div>
-            <div className="min-w-0 border border-[#bbf7d0] bg-[#ecfdf3]/45 p-2">
-              <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#15803d]">
+            <div className="min-w-0 border border-[var(--emerald-border)] bg-[var(--emerald-soft)]/45 p-2">
+              <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[var(--emerald)]">
                 normalized_args
               </div>
-              <pre className="mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-[#14532d]">
+              <pre className="mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-[var(--emerald)]">
                 {formatJsonCompact(tool_call.normalized_args)}
               </pre>
             </div>
@@ -711,20 +711,20 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
       )}
 
       {tool_result && (
-        <div className="space-y-1.5 border border-[#e6e7ea] bg-white p-2.5">
+        <div className="space-y-1.5 border border-[var(--line)] bg-[var(--paper)] p-2.5">
           <div className="flex items-center justify-between font-mono text-[10px]">
-            <span className="uppercase tracking-wider text-[#555963]">
+            <span className="uppercase tracking-wider text-[var(--body)]">
               tool_result
             </span>
             <div className="flex items-center gap-2">
-              <span className="text-[#7b7f8a]">
+              <span className="text-[var(--mute)]">
                 {formatLatencyMs(tool_result.latency_ms)}
               </span>
               <span
                 className={`border px-1.5 py-0.5 text-[9px] font-medium ${
                   tool_result.ok
-                    ? "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]"
-                    : "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]"
+                    ? "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                    : "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]"
                 }`}
               >
                 HTTP {tool_result.status_code}
@@ -733,13 +733,13 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
           </div>
 
           {tool_result.error_message && (
-            <p className="border border-[#fecaca] bg-[#fef2f2] px-2 py-1 font-mono text-[10px] text-[#991b1b]">
+            <p className="border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-2 py-1 font-mono text-[10px] text-[var(--crimson)]">
               {tool_result.error_type ? `${tool_result.error_type}: ` : ""}
               {tool_result.error_message}
             </p>
           )}
 
-          <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words border border-[#e6e7ea] bg-[#f6f7f9] p-2 font-mono text-[10px] text-[#14161c]">
+          <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--surface)] p-2 font-mono text-[10px] text-[var(--ink)]">
             {formatJsonCompact(tool_result.payload)}
           </pre>
         </div>
@@ -751,7 +751,7 @@ function ToolIoView({ snapshot }: { snapshot: StateSnapshot }) {
 function MessagesView({ snapshot }: { snapshot: StateSnapshot }) {
   if (snapshot.messages.length === 0) {
     return (
-      <div className="border border-dashed border-[#cfd1d6] bg-white px-3 py-4 text-center font-mono text-[11px] text-[#7b7f8a]">
+      <div className="border border-dashed border-[var(--line-strong)] bg-[var(--paper)] px-3 py-4 text-center font-mono text-[11px] text-[var(--mute)]">
         No messages stored on this checkpoint.
       </div>
     );
@@ -769,12 +769,12 @@ function MessagesView({ snapshot }: { snapshot: StateSnapshot }) {
         return (
           <div
             key={idx}
-            className="border border-[#e6e7ea] bg-white p-2"
+            className="border border-[var(--line)] bg-[var(--paper)] p-2"
           >
-            <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#2b8bf2]">
+            <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[var(--cobalt)]">
               {role}
             </div>
-            <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-[#14161c]">
+            <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-[var(--ink)]">
               {content}
             </pre>
           </div>
@@ -796,7 +796,7 @@ function EngineDiagnosticsCard({
   onToggle: () => void;
 }) {
   return (
-    <section className="border border-[#e6e7ea] bg-[#f6f7f9]">
+    <section className="border border-[var(--line)] bg-[var(--surface)]">
       <button
         type="button"
         onClick={onToggle}
@@ -804,21 +804,21 @@ function EngineDiagnosticsCard({
       >
         <div className="flex items-center gap-1.5">
           {expanded ? (
-            <ChevronDown className="h-3.5 w-3.5 text-[#7b7f8a]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[var(--mute)]" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-[#7b7f8a]" />
+            <ChevronRight className="h-3.5 w-3.5 text-[var(--mute)]" />
           )}
-          <span className="text-[11px] font-medium text-[#14161c]">
+          <span className="text-[11px] font-medium text-[var(--ink)]">
             Engine Diagnostics
           </span>
         </div>
         <span
           className={`font-mono text-[10px] font-medium ${
             connection.status === "online"
-              ? "text-[#15803d]"
+              ? "text-[var(--emerald)]"
               : connection.status === "connecting"
-                ? "text-[#b45309]"
-                : "text-[#dc2626]"
+                ? "text-[var(--amber)]"
+                : "text-[var(--crimson)]"
           }`}
         >
           {connection.status}
@@ -826,12 +826,12 @@ function EngineDiagnosticsCard({
       </button>
 
       {expanded && (
-        <div className="border-t border-[#e6e7ea] bg-white px-3 py-2.5">
-          <p className="mb-2 font-mono text-[10px] text-[#7b7f8a]">
+        <div className="border-t border-[var(--line)] bg-[var(--paper)] px-3 py-2.5">
+          <p className="mb-2 font-mono text-[10px] text-[var(--mute)]">
             {engineUrl}/healthz
           </p>
           {connection.status === "online" ? (
-            <dl className="divide-y divide-[#e6e7ea] font-mono text-[10px]">
+            <dl className="divide-y divide-[var(--line)] font-mono text-[10px]">
               <DiagRow label="service" value={connection.health.service} />
               <DiagRow label="env" value={connection.health.env} />
               <DiagRow
@@ -852,15 +852,15 @@ function EngineDiagnosticsCard({
               />
             </dl>
           ) : connection.status === "connecting" ? (
-            <p className="font-mono text-[10px] text-[#b45309]">
+            <p className="font-mono text-[10px] text-[var(--amber)]">
               Probing engine /healthz…
             </p>
           ) : (
             <div className="space-y-1">
-              <p className="font-mono text-[10px] text-[#dc2626]">
+              <p className="font-mono text-[10px] text-[var(--crimson)]">
                 Unable to reach engine
               </p>
-              <p className="break-all font-mono text-[10px] text-[#7b7f8a]">
+              <p className="break-all font-mono text-[10px] text-[var(--mute)]">
                 {connection.error}
               </p>
             </div>
@@ -882,14 +882,14 @@ function DiagRow({
 }) {
   const valueColor =
     highlight === "emerald"
-      ? "text-[#15803d]"
+      ? "text-[var(--emerald)]"
       : highlight === "crimson"
-        ? "text-[#dc2626]"
-        : "text-[#14161c]";
+        ? "text-[var(--crimson)]"
+        : "text-[var(--ink)]";
 
   return (
     <div className="flex items-center justify-between py-1">
-      <dt className="text-[#7b7f8a]">{label}</dt>
+      <dt className="text-[var(--mute)]">{label}</dt>
       <dd className={`tabular-nums ${valueColor}`}>{value}</dd>
     </div>
   );

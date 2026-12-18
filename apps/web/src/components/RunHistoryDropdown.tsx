@@ -42,35 +42,35 @@ function runStatusBadge(run: RunSummary): {
   ) {
     return {
       label: run.status.toUpperCase(),
-      dotClass: "bg-[#2b8bf2] animate-pulse",
-      pillClass: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
+      dotClass: "bg-[var(--cobalt)] animate-pulse",
+      pillClass: "border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] text-[var(--cobalt)]",
     };
   }
   if (run.status === "escalated" || run.status === "failed") {
     return {
       label: run.status.toUpperCase(),
-      dotClass: "bg-[#dc2626]",
-      pillClass: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
+      dotClass: "bg-[var(--crimson)]",
+      pillClass: "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
     };
   }
   if (run.healed_count > 0) {
     return {
       label: "HEALED",
-      dotClass: "bg-[#d97706]",
-      pillClass: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+      dotClass: "bg-[var(--amber)]",
+      pillClass: "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]",
     };
   }
   if (run.total_retries === 0) {
     return {
       label: "0-RETRY",
-      dotClass: "bg-[#15803d]",
-      pillClass: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+      dotClass: "bg-[var(--emerald)]",
+      pillClass: "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
     };
   }
   return {
     label: "COMPLETED",
-    dotClass: "bg-[#15803d]",
-    pillClass: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+    dotClass: "bg-[var(--emerald)]",
+    pillClass: "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
   };
 }
 
@@ -129,22 +129,22 @@ export function RunHistoryDropdown() {
         title="Switch between persisted execution runs"
         className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 font-mono text-[11px] transition-colors ${
           open
-            ? "border-[#14161c] bg-[#f6f7f9] text-[#14161c]"
-            : "border-[#e6e7ea] bg-white text-[#555963] hover:border-[#cfd1d6] hover:bg-[#f6f7f9] hover:text-[#14161c]"
+            ? "border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)]"
+            : "border-[var(--line)] bg-[var(--paper)] text-[var(--body)] hover:border-[var(--line-strong)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
         }`}
       >
-        <History className="h-3.5 w-3.5 text-[#7b7f8a]" aria-hidden="true" />
+        <History className="h-3.5 w-3.5 text-[var(--mute)]" aria-hidden="true" />
         {activeBadge && (
           <span className={`h-1.5 w-1.5 rounded-full ${activeBadge.dotClass}`} />
         )}
         <span className="hidden sm:inline">
           {activeRun ? shortRunLabel(activeRun.run_id) : "Runs"}
         </span>
-        <span className="bg-[#f6f7f9] px-1 py-0 text-[10px] tabular-nums text-[#7b7f8a]">
+        <span className="bg-[var(--surface)] px-1 py-0 text-[10px] tabular-nums text-[var(--mute)]">
           {runs.length}
         </span>
         <ChevronDown
-          className={`h-3 w-3 text-[#7b7f8a] transition-transform ${
+          className={`h-3 w-3 text-[var(--mute)] transition-transform ${
             open ? "rotate-180" : ""
           }`}
           aria-hidden="true"
@@ -155,20 +155,20 @@ export function RunHistoryDropdown() {
         <div
           role="listbox"
           aria-label="Execution run history"
-          className="absolute top-full right-0 z-50 mt-1.5 w-80 overflow-hidden border border-[#e6e7ea] bg-white shadow-[0_24px_48px_-20px_rgba(20,22,28,0.22)]"
+          className="absolute top-full right-0 z-50 mt-1.5 w-80 overflow-hidden border border-[var(--line)] bg-[var(--paper)] shadow-[var(--shadow-card)]"
         >
-          <div className="flex items-center justify-between border-b border-[#e6e7ea] bg-[#f6f7f9] px-3 py-2">
-            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#555963]">
+          <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--surface)] px-3 py-2">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--body)]">
               Run History ({visibleRuns.length})
             </span>
-            <div className="flex items-center border border-[#e6e7ea] bg-white p-0.5 font-mono text-[10px]">
+            <div className="flex items-center border border-[var(--line)] bg-[var(--paper)] p-0.5 font-mono text-[10px]">
               <button
                 type="button"
                 onClick={() => setFilterByScenario(false)}
                 className={`cursor-pointer px-1.5 py-0.5 transition-colors ${
                   !filterByScenario
-                    ? "bg-[#2b8bf2] text-white"
-                    : "text-[#7b7f8a] hover:text-[#14161c]"
+                    ? "bg-[var(--cobalt)] text-white"
+                    : "text-[var(--mute)] hover:text-[var(--ink)]"
                 }`}
               >
                 All
@@ -178,8 +178,8 @@ export function RunHistoryDropdown() {
                 onClick={() => setFilterByScenario(true)}
                 className={`cursor-pointer px-1.5 py-0.5 transition-colors ${
                   filterByScenario
-                    ? "bg-[#2b8bf2] text-white"
-                    : "text-[#7b7f8a] hover:text-[#14161c]"
+                    ? "bg-[var(--cobalt)] text-white"
+                    : "text-[var(--mute)] hover:text-[var(--ink)]"
                 }`}
               >
                 {SCENARIO_SHORT_LABELS[selectedScenarioId] ?? "Scenario"}
@@ -187,9 +187,9 @@ export function RunHistoryDropdown() {
             </div>
           </div>
 
-          <div className="max-h-80 divide-y divide-[#e6e7ea] overflow-y-auto">
+          <div className="max-h-80 divide-y divide-[var(--line)] overflow-y-auto">
             {visibleRuns.length === 0 ? (
-              <div className="px-3.5 py-6 text-center font-mono text-[11px] text-[#7b7f8a]">
+              <div className="px-3.5 py-6 text-center font-mono text-[11px] text-[var(--mute)]">
                 No execution runs recorded yet.
               </div>
             ) : (
@@ -211,19 +211,19 @@ export function RunHistoryDropdown() {
                       void selectRun(run.run_id);
                     }}
                     className={`flex w-full cursor-pointer flex-col gap-1.5 px-3 py-2.5 text-left transition-colors ${
-                      isSelected ? "bg-[#eff6ff]/70" : "hover:bg-[#f6f7f9]"
+                      isSelected ? "bg-[var(--cobalt-soft)]" : "hover:bg-[var(--surface)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#555963]">
+                        <span className="border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[var(--body)]">
                           {scenarioLabel}
                         </span>
-                        <span className="truncate font-mono text-[11px] font-medium text-[#14161c]">
+                        <span className="truncate font-mono text-[11px] font-medium text-[var(--ink)]">
                           {shortRunLabel(run.run_id)}
                         </span>
                         {isShowcase && (
-                          <span className="bg-[#eff6ff] px-1 py-0 font-mono text-[9px] font-medium text-[#2b8bf2]">
+                          <span className="bg-[var(--cobalt-soft)] px-1 py-0 font-mono text-[9px] font-medium text-[var(--cobalt)]">
                             SEEDED
                           </span>
                         )}
@@ -236,12 +236,12 @@ export function RunHistoryDropdown() {
                           {badge.label}
                         </span>
                         {isSelected && (
-                          <Check className="h-3 w-3 text-[#2b8bf2]" />
+                          <Check className="h-3 w-3 text-[var(--cobalt)]" />
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between font-mono text-[10px] tabular-nums text-[#7b7f8a]">
+                    <div className="flex items-center justify-between font-mono text-[10px] tabular-nums text-[var(--mute)]">
                       <div className="flex items-center gap-2">
                         <span>{run.total_retries} retries</span>
                         <span>·</span>
@@ -249,7 +249,7 @@ export function RunHistoryDropdown() {
                         <span>·</span>
                         <span>{formatUsd(run.total_cost_usd)}</span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[#7b7f8a]">
+                      <span className="inline-flex items-center gap-1 text-[var(--mute)]">
                         <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                         {formatRelativeTime(run.created_at)}
                       </span>

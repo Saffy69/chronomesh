@@ -96,69 +96,76 @@ function ChronoEdgeComponent({
     edgeKind !== "rewind" &&
     edgeKind !== "promoted_merge";
 
-  let stroke = "#94a3b8";
-  let strokeWidth = 1.5;
+  let stroke = "var(--line-strong)";
+  let strokeWidth = 1.6;
   let strokeDasharray: string | undefined;
-  let opacity = 0.9;
+  let opacity = 0.92;
   let pathClass = "";
-  let badgeClass = "border-[#e6e7ea] bg-white text-[#555963]";
+  let badgeClass =
+    "border-[var(--line)] bg-[var(--paper)] text-[var(--body)]";
 
   if (edgeKind === "rewind") {
-    stroke = "#dc2626";
-    strokeWidth = 1.75;
+    stroke = "var(--crimson)";
+    strokeWidth = 1.85;
     strokeDasharray = "5 4";
-    opacity = 0.95;
+    opacity = 0.96;
     pathClass = "cm-edge-dash";
-    badgeClass = "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]";
+    badgeClass =
+      "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]";
   } else if (edgeKind === "promoted_merge") {
-    stroke = "#15803d";
-    strokeWidth = 2.25;
+    stroke = "var(--emerald)";
+    strokeWidth = 2.3;
     opacity = 1;
-    badgeClass = "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]";
+    badgeClass =
+      "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]";
   } else if (edgeKind === "manual_fork") {
-    stroke = "#2b8bf2";
-    strokeWidth = 1.75;
-    opacity = 0.95;
-    badgeClass = "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]";
+    stroke = "var(--cobalt)";
+    strokeWidth = 1.85;
+    opacity = 0.96;
+    badgeClass =
+      "border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] text-[var(--cobalt)]";
   } else if (edgeKind === "counterfactual_fork") {
     if (isPruned) {
-      stroke = "#cbd5e1";
+      stroke = "var(--line-strong)";
       strokeWidth = 1.25;
       strokeDasharray = "4 4";
-      opacity = 0.7;
-      badgeClass = "border-[#e6e7ea] bg-white text-[#7b7f8a]";
+      opacity = 0.65;
+      badgeClass =
+        "border-[var(--line)] bg-[var(--paper)] text-[var(--mute)]";
     } else if (branchOutcome === "promoted") {
-      stroke = "#15803d";
-      strokeWidth = 2;
-      opacity = 0.95;
-      badgeClass = "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]";
+      stroke = "var(--emerald)";
+      strokeWidth = 2.1;
+      opacity = 0.96;
+      badgeClass =
+        "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]";
     } else {
-      stroke = "#d97706";
-      strokeWidth = 1.75;
+      stroke = "var(--amber)";
+      strokeWidth = 1.8;
       strokeDasharray = isLiveActive ? "5 4" : undefined;
       pathClass = isLiveActive ? "cm-edge-dash" : "";
       opacity = 0.95;
-      badgeClass = "border-[#fde68a] bg-[#fffbeb] text-[#b45309]";
+      badgeClass =
+        "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]";
     }
   } else {
     if (isPruned) {
-      stroke = "#cbd5e1";
+      stroke = "var(--line-strong)";
       strokeWidth = 1.25;
       strokeDasharray = "4 4";
-      opacity = 0.7;
+      opacity = 0.65;
     } else if (branchOutcome === "promoted") {
-      stroke = "#15803d";
-      strokeWidth = 2;
-      opacity = 0.95;
+      stroke = "var(--emerald)";
+      strokeWidth = 2.1;
+      opacity = 0.96;
     } else if (isLiveActive) {
-      stroke = "#2b8bf2";
-      strokeWidth = 1.75;
+      stroke = "var(--cobalt)";
+      strokeWidth = 1.85;
       strokeDasharray = "5 4";
       pathClass = "cm-edge-dash";
     } else {
-      stroke = "#94a3b8";
-      strokeWidth = 1.6;
-      opacity = 0.95;
+      stroke = "var(--mute)";
+      strokeWidth = 1.5;
+      opacity = 0.85;
     }
   }
 
@@ -187,8 +194,12 @@ function ChronoEdgeComponent({
 
       {showPulseDot && (
         <circle
-          r={edgeKind === "promoted_merge" ? 3 : 2.5}
-          fill={edgeKind === "promoted_merge" ? "#15803d" : "#2b8bf2"}
+          r={edgeKind === "promoted_merge" ? 3.2 : 2.6}
+          fill={
+            edgeKind === "promoted_merge"
+              ? "var(--emerald)"
+              : "var(--cobalt)"
+          }
           className="cm-edge-pulse-dot"
         >
           <animateMotion

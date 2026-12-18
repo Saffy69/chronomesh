@@ -158,33 +158,33 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
   };
 
   return (
-    <section className="border border-[#bfdbfe] bg-[#eff6ff]/45">
+    <section className="border border-[var(--cobalt-border)] bg-[var(--cobalt-soft)]/45">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[#eff6ff]"
+        className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[var(--cobalt-soft)]"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <GitFork className="h-3.5 w-3.5 shrink-0 text-[#2b8bf2]" />
+          <GitFork className="h-3.5 w-3.5 shrink-0 text-[var(--cobalt)]" />
           <div className="min-w-0">
-            <div className="text-[12px] font-medium text-[#14161c]">
+            <div className="text-[12px] font-medium text-[var(--ink)]">
               Edit State JSON &amp; Fork From Here
             </div>
-            <div className="truncate font-mono text-[10px] text-[#555963]">
+            <div className="truncate font-mono text-[10px] text-[var(--body)]">
               Copy-on-write replay from #{snapshot.content_hash.slice(0, 8)}
             </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {!isOpen && (
-            <span className="bg-[#2b8bf2] px-1.5 py-0.5 font-mono text-[9px] font-medium text-white">
+            <span className="bg-[var(--cobalt)] px-1.5 py-0.5 font-mono text-[9px] font-medium text-white">
               FORK
             </span>
           )}
           {isOpen ? (
-            <ChevronDown className="h-3.5 w-3.5 text-[#555963]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[var(--body)]" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-[#555963]" />
+            <ChevronRight className="h-3.5 w-3.5 text-[var(--body)]" />
           )}
         </div>
       </button>
@@ -194,14 +194,14 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
           onSubmit={(e) => {
             void handleSubmit(e);
           }}
-          className="space-y-3 border-t border-[#bfdbfe] bg-white p-3"
+          className="space-y-3 border-t border-[var(--cobalt-border)] bg-[var(--paper)] p-3"
         >
           {/* Memory JSON Editor */}
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
                 htmlFor="manual-fork-json"
-                className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#555963]"
+                className="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--body)]"
               >
                 memory_state (JSON patch)
               </label>
@@ -210,15 +210,15 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                   <span
                     className={`border px-1.5 py-0.5 font-mono text-[9px] tabular-nums ${
                       parseState.patchCount > 0
-                        ? "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]"
-                        : "border-[#e6e7ea] bg-[#f6f7f9] text-[#7b7f8a]"
+                        ? "border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] text-[var(--cobalt)]"
+                        : "border-[var(--line)] bg-[var(--surface)] text-[var(--mute)]"
                     }`}
                   >
                     {parseState.patchCount} key
                     {parseState.patchCount === 1 ? "" : "s"} patched
                   </span>
                 ) : (
-                  <span className="border border-[#fecaca] bg-[#fef2f2] px-1.5 py-0.5 font-mono text-[9px] text-[#b91c1c]">
+                  <span className="border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--crimson)]">
                     Invalid JSON
                   </span>
                 )}
@@ -227,7 +227,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                   onClick={handleFormat}
                   disabled={!parseState.ok}
                   title="Format JSON"
-                  className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[9px] text-[#555963] transition-colors hover:border-[#cfd1d6] hover:text-[#14161c] disabled:opacity-40"
+                  className="inline-flex cursor-pointer items-center gap-1 border border-[var(--line)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:opacity-40"
                 >
                   <Wand2 className="h-2.5 w-2.5" />
                   Fmt
@@ -236,7 +236,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                   type="button"
                   onClick={handleReset}
                   title="Reset to snapshot memory"
-                  className="inline-flex cursor-pointer items-center gap-1 border border-[#e6e7ea] bg-white px-1.5 py-0.5 font-mono text-[9px] text-[#555963] transition-colors hover:border-[#cfd1d6] hover:text-[#14161c]"
+                  className="inline-flex cursor-pointer items-center gap-1 border border-[var(--line)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
                 >
                   <RotateCcw className="h-2.5 w-2.5" />
                   Reset
@@ -250,15 +250,15 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
               onChange={(e) => setJsonText(e.target.value)}
               rows={8}
               spellCheck={false}
-              className={`w-full border bg-[#f6f7f9] p-2.5 font-mono text-[11px] leading-relaxed text-[#14161c] focus:bg-white focus:outline-none ${
+              className={`w-full border bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed text-[var(--ink)] focus:bg-white focus:outline-none ${
                 parseState.ok
-                  ? "border-[#e6e7ea] focus:border-[#2b8bf2]"
-                  : "border-[#dc2626] focus:border-[#dc2626]"
+                  ? "border-[var(--line)] focus:border-[var(--cobalt)]"
+                  : "border-[var(--crimson)] focus:border-[var(--crimson)]"
               }`}
             />
 
             {!parseState.ok && (
-              <p className="mt-1 flex items-start gap-1.5 font-mono text-[10px] text-[#b91c1c]">
+              <p className="mt-1 flex items-start gap-1.5 font-mono text-[10px] text-[var(--crimson)]">
                 <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
                 <span>{parseState.error}</span>
               </p>
@@ -270,7 +270,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
             <div>
               <label
                 htmlFor="manual-fork-branch"
-                className="mb-1 block font-mono text-[10px] text-[#555963]"
+                className="mb-1 block font-mono text-[10px] text-[var(--body)]"
               >
                 branch_label
               </label>
@@ -281,14 +281,14 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                 value={branchLabel}
                 onChange={(e) => setBranchLabel(e.target.value)}
                 placeholder="manual-fork"
-                className="w-full border border-[#e6e7ea] bg-[#f6f7f9] px-2 py-1.5 font-mono text-[11px] text-[#14161c] focus:border-[#2b8bf2] focus:bg-white focus:outline-none"
+                className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--cobalt)] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="manual-fork-model"
-                className="mb-1 block font-mono text-[10px] text-[#555963]"
+                className="mb-1 block font-mono text-[10px] text-[var(--body)]"
               >
                 override_model_id
               </label>
@@ -296,7 +296,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                 id="manual-fork-model"
                 value={overrideModelId}
                 onChange={(e) => setOverrideModelId(e.target.value)}
-                className="w-full border border-[#e6e7ea] bg-[#f6f7f9] px-2 py-1.5 font-mono text-[11px] text-[#14161c] focus:border-[#2b8bf2] focus:bg-white focus:outline-none"
+                className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--cobalt)] focus:bg-white focus:outline-none"
               >
                 {MODEL_OVERRIDE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -311,7 +311,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
           <div>
             <label
               htmlFor="manual-fork-instruction"
-              className="mb-1 block font-mono text-[10px] text-[#555963]"
+              className="mb-1 block font-mono text-[10px] text-[var(--body)]"
             >
               override_system_instruction (optional)
             </label>
@@ -321,18 +321,18 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
               value={overrideInstruction}
               onChange={(e) => setOverrideInstruction(e.target.value)}
               placeholder="e.g. Enforce strict amount_cents integer schema..."
-              className="w-full border border-[#e6e7ea] bg-[#f6f7f9] px-2 py-1.5 font-mono text-[11px] text-[#14161c] placeholder:text-[#7b7f8a] focus:border-[#2b8bf2] focus:bg-white focus:outline-none"
+              className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--cobalt)] focus:bg-white focus:outline-none"
             />
           </div>
 
           {/* Execution Options */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10px] text-[#555963]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10px] text-[var(--body)]">
             <label className="inline-flex cursor-pointer items-center gap-1.5">
               <input
                 type="checkbox"
                 checked={replaySourceNode}
                 onChange={(e) => setReplaySourceNode(e.target.checked)}
-                className="h-3.5 w-3.5 border-[#cfd1d6] accent-[#2b8bf2]"
+                className="h-3.5 w-3.5 border-[var(--line-strong)] accent-[#2b8bf2]"
               />
               <span>Replay source node</span>
             </label>
@@ -342,7 +342,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                 type="checkbox"
                 checked={loadActivePolicies}
                 onChange={(e) => setLoadActivePolicies(e.target.checked)}
-                className="h-3.5 w-3.5 border-[#cfd1d6] accent-[#2b8bf2]"
+                className="h-3.5 w-3.5 border-[var(--line-strong)] accent-[#2b8bf2]"
               />
               <span>Apply active policies</span>
             </label>
@@ -350,18 +350,18 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
 
           {/* Error / Success feedback */}
           {submitError && (
-            <div className="flex items-start gap-1.5 border border-[#fecaca] bg-[#fef2f2] p-2 font-mono text-[10px] text-[#b91c1c]">
+            <div className="flex items-start gap-1.5 border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-2 font-mono text-[10px] text-[var(--crimson)]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{submitError}</span>
             </div>
           )}
 
           {lastResult && (
-            <div className="flex items-start gap-1.5 border border-[#bbf7d0] bg-[#ecfdf3] p-2 font-mono text-[10px] text-[#15803d]">
+            <div className="flex items-start gap-1.5 border border-[var(--emerald-border)] bg-[var(--emerald-soft)] p-2 font-mono text-[10px] text-[var(--emerald)]">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
                 Spawned branch{" "}
-                <strong className="text-[#14532d]">
+                <strong className="text-[var(--emerald)]">
                   {lastResult.branch_id}
                 </strong>{" "}
                 ({lastResult.snapshots.length} snapshots · {lastResult.status})
@@ -373,7 +373,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
           <button
             type="submit"
             disabled={!parseState.ok || isForking}
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 bg-[#2b8bf2] px-3 py-2 font-mono text-[11px] font-medium text-white transition-colors hover:bg-[#1f78dc] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex w-full cursor-pointer items-center justify-center gap-1.5 bg-[var(--cobalt)] px-3 py-2 font-mono text-[11px] font-medium text-white transition-colors hover:bg-[var(--cobalt-hover)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {isForking ? (
               <>

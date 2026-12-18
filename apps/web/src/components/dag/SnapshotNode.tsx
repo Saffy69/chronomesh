@@ -27,68 +27,75 @@ function getStatusVisuals(status: NodeStatus): StatusVisuals {
   switch (status) {
     case "promoted":
       return {
-        borderClass: "border-[#86efac]",
-        accentBarClass: "bg-[#15803d]",
-        dotClass: "bg-[#15803d]",
-        badgeClass: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+        borderClass: "border-[var(--emerald-border)]",
+        accentBarClass: "bg-[var(--emerald)]",
+        dotClass: "bg-[var(--emerald)]",
+        badgeClass:
+          "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
         badgeLabel: "PROMOTED",
         cardOpacityClass: "opacity-100",
       };
     case "breaker_tripped":
       return {
-        borderClass: "border-[#fca5a5]",
-        accentBarClass: "bg-[#dc2626]",
-        dotClass: "bg-[#dc2626]",
-        badgeClass: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
+        borderClass: "border-[var(--crimson-border)]",
+        accentBarClass: "bg-[var(--crimson)]",
+        dotClass: "bg-[var(--crimson)]",
+        badgeClass:
+          "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
         badgeLabel: "BREAKER",
         cardOpacityClass: "opacity-100",
         pulseDot: true,
       };
     case "fork_running":
       return {
-        borderClass: "border-[#fcd34d]",
-        accentBarClass: "bg-[#d97706]",
-        dotClass: "bg-[#d97706]",
-        badgeClass: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+        borderClass: "border-[var(--amber-border)]",
+        accentBarClass: "bg-[var(--amber)]",
+        dotClass: "bg-[var(--amber)]",
+        badgeClass:
+          "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]",
         badgeLabel: "FORKING",
         cardOpacityClass: "opacity-100",
         pulseDot: true,
       };
     case "running":
       return {
-        borderClass: "border-[#93c5fd]",
-        accentBarClass: "bg-[#2b8bf2]",
-        dotClass: "bg-[#2b8bf2]",
-        badgeClass: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
+        borderClass: "border-[var(--cobalt-border)]",
+        accentBarClass: "bg-[var(--cobalt)]",
+        dotClass: "bg-[var(--cobalt)]",
+        badgeClass:
+          "border-[var(--cobalt-border)] bg-[var(--cobalt-soft)] text-[var(--cobalt)]",
         badgeLabel: "RUNNING",
         cardOpacityClass: "opacity-100",
         pulseDot: true,
       };
     case "rejected":
       return {
-        borderClass: "border-dashed border-[#cfd1d6]",
-        accentBarClass: "bg-[#94a3b8]",
-        dotClass: "bg-[#94a3b8]",
-        badgeClass: "border-[#e6e7ea] bg-[#f6f7f9] text-[#7b7f8a]",
+        borderClass: "border-dashed border-[var(--line-strong)]",
+        accentBarClass: "bg-[var(--mute)]",
+        dotClass: "bg-[var(--mute)]",
+        badgeClass:
+          "border-[var(--line)] bg-[var(--surface)] text-[var(--mute)]",
         badgeLabel: "PRUNED",
-        cardOpacityClass: "opacity-70 hover:opacity-100",
+        cardOpacityClass: "opacity-72 hover:opacity-100",
       };
     case "failed":
       return {
-        borderClass: "border-[#fda4af]",
-        accentBarClass: "bg-[#e11d48]",
-        dotClass: "bg-[#e11d48]",
-        badgeClass: "border-[#fecdd3] bg-[#fff1f2] text-[#be123c]",
+        borderClass: "border-[var(--crimson-border)]",
+        accentBarClass: "bg-[var(--crimson)]",
+        dotClass: "bg-[var(--crimson)]",
+        badgeClass:
+          "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson)]",
         badgeLabel: "FAILED",
-        cardOpacityClass: "opacity-90",
+        cardOpacityClass: "opacity-92",
       };
     case "healthy":
     default:
       return {
-        borderClass: "border-[#e6e7ea] hover:border-[#cfd1d6]",
-        accentBarClass: "bg-[#15803d]",
-        dotClass: "bg-[#15803d]",
-        badgeClass: "border-[#bbf7d0] bg-[#ecfdf3] text-[#15803d]",
+        borderClass: "border-[var(--line)] hover:border-[var(--line-strong)]",
+        accentBarClass: "bg-[var(--emerald)]",
+        dotClass: "bg-[var(--emerald)]",
+        badgeClass:
+          "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]",
         badgeLabel: "OK",
         cardOpacityClass: "opacity-100",
       };
@@ -110,16 +117,20 @@ function formatLatencyMs(latencyMs: number): string {
 function StatusIcon({ status }: { status: NodeStatus }) {
   switch (status) {
     case "promoted":
-      return <CheckCircle2 className="h-3 w-3 shrink-0 text-[#15803d]" />;
+      return <CheckCircle2 className="h-3 w-3 shrink-0 text-[var(--emerald)]" />;
     case "breaker_tripped":
-      return <ShieldAlert className="h-3 w-3 shrink-0 text-[#dc2626]" />;
+      return <ShieldAlert className="h-3 w-3 shrink-0 text-[var(--crimson)]" />;
     case "fork_running":
-      return <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#d97706]" />;
+      return (
+        <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[var(--amber)]" />
+      );
     case "running":
-      return <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#2b8bf2]" />;
+      return (
+        <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[var(--cobalt)]" />
+      );
     case "rejected":
     case "failed":
-      return <XCircle className="h-3 w-3 shrink-0 text-[#7b7f8a]" />;
+      return <XCircle className="h-3 w-3 shrink-0 text-[var(--mute)]" />;
     case "healthy":
     default:
       return null;
@@ -127,7 +138,7 @@ function StatusIcon({ status }: { status: NodeStatus }) {
 }
 
 const HANDLE_CLASS =
-  "!h-2 !w-2 !min-h-0 !min-w-0 !border !border-[#cfd1d6] !bg-white !opacity-0 group-hover:!opacity-80 transition-opacity";
+  "!h-2 !w-2 !min-h-0 !min-w-0 !border !border-[var(--line-strong)] !bg-[var(--paper)] !opacity-0 group-hover:!opacity-80 transition-opacity";
 
 function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
   const { node, breakerEvent, scorecard, isSelected, isRewindTarget } = data;
@@ -137,9 +148,9 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
 
   return (
     <div
-      className={`group relative w-[252px] border bg-white shadow-[0_8px_20px_-14px_rgba(20,22,28,0.18)] transition-all duration-150 ${visuals.borderClass} ${visuals.cardOpacityClass} ${
+      className={`group relative w-[256px] border bg-[var(--paper)] text-[var(--ink)] shadow-[var(--shadow-card)] transition-all duration-150 ${visuals.borderClass} ${visuals.cardOpacityClass} ${
         isSelected
-          ? "ring-2 ring-[#2b8bf2] ring-offset-2 ring-offset-[#f6f7f9]"
+          ? "ring-2 ring-[var(--cobalt)] ring-offset-2 ring-offset-[var(--canvas-bg)]"
           : ""
       }`}
     >
@@ -147,20 +158,19 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
       <div
         className={`h-[2px] w-full ${
           isManual && node.status === "healthy"
-            ? "bg-[#2b8bf2]"
+            ? "bg-[var(--cobalt)]"
             : visuals.accentBarClass
         }`}
       />
 
       {isRewindTarget && (
-        <div className="pointer-events-none absolute -top-5 left-2 flex items-center gap-1 border border-[#fde68a] bg-[#fffbeb] px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wider text-[#b45309]">
+        <div className="pointer-events-none absolute -top-5 left-2 flex items-center gap-1 border border-[var(--amber-border)] bg-[var(--amber-soft)] px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wider text-[var(--amber)]">
           <RotateCcw className="h-2.5 w-2.5" />
           <span>REWIND TARGET</span>
         </div>
       )}
 
       <div className="px-3 py-2.5">
-        {/* Header row: node label + status badge */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <span className="relative flex h-2 w-2 shrink-0">
@@ -175,7 +185,7 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
             </span>
             <span
               title={node.label}
-              className="truncate text-[12.5px] font-medium tracking-tight text-[#14161c]"
+              className="truncate text-[12.5px] font-medium tracking-tight text-[var(--ink)]"
             >
               {node.label}
             </span>
@@ -189,38 +199,36 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
           </span>
         </div>
 
-        {/* Subheader row: role + model pill */}
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1 text-[11px] text-[#7b7f8a]">
+          <div className="flex min-w-0 items-center gap-1 text-[11px] text-[var(--mute)]">
             {isManual && (
-              <GitBranch className="h-3 w-3 shrink-0 text-[#2b8bf2]" />
+              <GitBranch className="h-3 w-3 shrink-0 text-[var(--cobalt)]" />
             )}
             <span className="truncate">{node.agent_role}</span>
           </div>
           <span
             title={node.model_id}
-            className="max-w-[112px] shrink-0 truncate border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[9px] text-[#555963]"
+            className="max-w-[114px] shrink-0 truncate border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)]"
           >
             {node.model_id}
           </span>
         </div>
 
-        {/* Optional breaker or scorecard callout */}
         {breakerEvent && (
-          <div className="mt-1.5 truncate border border-[#fecaca] bg-[#fef2f2] px-1.5 py-0.5 font-mono text-[10px] text-[#b91c1c]">
+          <div className="mt-1.5 truncate border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--crimson)]">
             {breakerEvent.reason} · {breakerEvent.invariant_name}
           </div>
         )}
         {!breakerEvent && scorecard && (
-          <div className="mt-1.5 flex items-center justify-between border border-[#e6e7ea] bg-[#f6f7f9] px-1.5 py-0.5 font-mono text-[10px]">
-            <span className="truncate text-[#555963]">
+          <div className="mt-1.5 flex items-center justify-between border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="truncate text-[var(--body)]">
               {scorecard.strategy_name}
             </span>
             <span
               className={`shrink-0 font-semibold tabular-nums ${
                 scorecard.outcome === "promoted"
-                  ? "text-[#15803d]"
-                  : "text-[#7b7f8a]"
+                  ? "text-[var(--emerald)]"
+                  : "text-[var(--mute)]"
               }`}
             >
               P={scorecard.pareto_score.toFixed(2)}
@@ -228,16 +236,18 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
           </div>
         )}
 
-        {/* Telemetry footer: SHA-256 hash, latency, cost, retries */}
-        <div className="mt-2 flex items-center justify-between border-t border-[#e6e7ea] pt-1.5 font-mono text-[10px] tabular-nums text-[#7b7f8a]">
-          <span title={`sha256:${node.content_hash}`} className="text-[#555963]">
+        <div className="mt-2 flex items-center justify-between border-t border-[var(--line)] pt-1.5 font-mono text-[10px] tabular-nums text-[var(--mute)]">
+          <span
+            title={`sha256:${node.content_hash}`}
+            className="text-[var(--body)]"
+          >
             #{shortHash}
           </span>
           <div className="flex items-center gap-2">
             <span>{formatLatencyMs(node.telemetry.latency_ms)}</span>
             <span>{formatCostUsd(node.telemetry.cost_usd)}</span>
             {node.telemetry.retries > 0 && (
-              <span className="bg-[#fffbeb] px-1 text-[9px] font-medium text-[#b45309]">
+              <span className="bg-[var(--amber-soft)] px-1 text-[9px] font-medium text-[var(--amber)]">
                 r{node.telemetry.retries}
               </span>
             )}
@@ -245,7 +255,6 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
         </div>
       </div>
 
-      {/* Handles for sequential, rewind, fork, and promoted-merge routing */}
       <Handle
         id="left-target"
         type="target"
