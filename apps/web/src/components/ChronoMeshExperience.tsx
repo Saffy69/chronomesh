@@ -3,19 +3,24 @@
 import { useCallback, useState } from "react";
 import { ControlPlaneShell } from "@/components/ControlPlaneShell";
 import { SdkSourceDrawer } from "@/components/SdkSourceDrawer";
-import { ArchitectureShowcase } from "@/components/skytear/ArchitectureShowcase";
-import { IntroAndStrip } from "@/components/skytear/IntroAndStrip";
-import { NightTearBand } from "@/components/skytear/NightTearBand";
-import { SkyTearHero } from "@/components/skytear/SkyTearHero";
+import { BlueprintBento } from "@/components/studio/BlueprintBento";
+import { PrimitivesBand } from "@/components/studio/PrimitivesBand";
+import { StudioHero } from "@/components/studio/StudioHero";
+import { TemporalRiftFooter } from "@/components/studio/TemporalRiftFooter";
 
 export function ChronoMeshExperience() {
   const [sdkDrawerOpen, setSdkDrawerOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const jumpToControlPlane = useCallback(() => {
     document
       .getElementById("control-plane")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const enterFullscreenPlane = useCallback(() => {
+    setIsFullscreen(true);
   }, []);
 
   const startJudgeTour = useCallback(() => {
@@ -26,26 +31,33 @@ export function ChronoMeshExperience() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#bdbdbd]">
-      <div className="st-sheet">
-        <SkyTearHero
+    <div
+      id="top"
+      className="min-h-screen bg-[var(--backdrop)] transition-colors duration-300"
+    >
+      <div className="cm-sheet">
+        <StudioHero
           onOpenSdk={() => setSdkDrawerOpen(true)}
           onJumpToControlPlane={jumpToControlPlane}
+          onEnterFullscreenPlane={enterFullscreenPlane}
           onStartJudgeTour={startJudgeTour}
         />
 
-        <IntroAndStrip />
+        <PrimitivesBand />
 
-        <ArchitectureShowcase />
+        <BlueprintBento />
 
         <ControlPlaneShell
           tourOpen={tourOpen}
           onSetTourOpen={setTourOpen}
           onOpenSdk={() => setSdkDrawerOpen(true)}
+          isFullscreen={isFullscreen}
+          onSetFullscreen={setIsFullscreen}
         />
 
-        <NightTearBand
+        <TemporalRiftFooter
           onStartJudgeTour={startJudgeTour}
+          onEnterFullscreenPlane={enterFullscreenPlane}
           onOpenSdk={() => setSdkDrawerOpen(true)}
           onJumpToControlPlane={jumpToControlPlane}
         />
