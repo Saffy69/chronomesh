@@ -8,12 +8,8 @@ services:
     runtime: docker
     dockerfilePath: ./apps/engine/Dockerfile
     dockerContext: ./apps/engine
-    plan: starter
+    plan: free
     healthCheckPath: /healthz
-    disk:
-      name: chronomesh-data
-      mountPath: /app/data
-      sizeGB: 1
     envVars:
       - key: CHRONOMESH_ENV
         value: production
