@@ -6,11 +6,14 @@ import copy
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 from uuid import uuid4
 
 from app.core.breaker import CircuitBreaker
 from app.core.snapshot import ClonedState, build_snapshot, clone_snapshot_state
+
+if TYPE_CHECKING:
+    from app.core.llm import LLMResponse, MultiModelRouter
 from app.schemas.common import (
     BranchKind,
     EdgeKind,
@@ -66,6 +69,9 @@ class NodeContext:
     cost_usd: float = 0.0
     latency_ms: float | None = None
     retries: int = 0
+    llm_router: MultiModelRouter | None = None
+    execution_mode: Literal["live_llm", "deterministic_replay"] = "deterministic_replay"
+    llm_provider: str = "deterministic-fixture"
 
     def add_message(self, role: str, content: str, **extra: Any) -> None:
         """Append a message entry to the working conversation state."""
@@ -132,6 +138,44 @@ class NodeContext:
             self.latency_ms = latency_ms
         self.retries += retries
 
+    async def complete_llm(
+        self,
+        *,
+        system_instruction: str,
+        prompt: str,
+        model_id: str | None = None,
+        max_output_tokens: int = 192,
+        temperature: float = 0.0,
+        metadata: dict[str, Any] | None = None,
+    ) -> LLMResponse | None:
+        """Invoke MultiModelRouter and record real tokens, latency, and provenance."""
+        if self.llm_router is None:
+            return None
+        from app.core.llm import LLMRequest
+
+        request = LLMRequest(
+            messages=[{"role": "user", "content": prompt}],
+            system_instruction=system_instruction,
+            model_id=model_id or self.model_id,
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
+            metadata=dict(metadata or {}),
+        )
+        response = await self.llm_router.complete(request)
+        self.execution_mode = (
+            "deterministic_replay" if response.used_deterministic_fixture else "live_llm"
+        )
+        self.llm_provider = response.provider
+        if not response.used_deterministic_fixture:
+            self.model_id = response.model_id
+        self.record_usage(
+            input_tokens=response.input_tokens,
+            output_tokens=response.output_tokens,
+            cost_usd=response.cost_usd,
+            latency_ms=response.latency_ms,
+        )
+        return response
+
 
 @dataclass(frozen=True, slots=True)
 class NodeSpec:
@@ -184,12 +228,26 @@ class DAGRunResult:
 
 
 def _sum_telemetry(snapshots: list[StateSnapshot]) -> TelemetryMetrics:
+    live_snap = next(
+        (s for s in snapshots if s.telemetry.execution_mode == "live_llm"),
+        None,
+    )
     return TelemetryMetrics(
         input_tokens=sum(s.telemetry.input_tokens for s in snapshots),
         output_tokens=sum(s.telemetry.output_tokens for s in snapshots),
         cost_usd=round(sum(s.telemetry.cost_usd for s in snapshots), 6),
         latency_ms=round(sum(s.telemetry.latency_ms for s in snapshots), 3),
         retries=sum(s.telemetry.retries for s in snapshots),
+        execution_mode="live_llm" if live_snap is not None else "deterministic_replay",
+        llm_provider=(
+            live_snap.telemetry.llm_provider
+            if live_snap is not None
+            else (
+                snapshots[-1].telemetry.llm_provider
+                if snapshots
+                else "deterministic-fixture"
+            )
+        ),
     )
 
 
@@ -235,12 +293,14 @@ class DAGRunner:
         on_node_started: NodeStartedHook | None = None,
         on_checkpoint: CheckpointHook | None = None,
         on_breaker_tripped: BreakerHook | None = None,
+        llm_router: MultiModelRouter | None = None,
     ) -> None:
         self._repo = repository
         self._breaker = breaker
         self._on_node_started = on_node_started
         self._on_checkpoint = on_checkpoint
         self._on_breaker_tripped = on_breaker_tripped
+        self._llm_router = llm_router
 
     async def load_ancestor_state(
         self,
@@ -426,6 +486,7 @@ class DAGRunner:
                 memory_state=working_memory,
                 parent_snapshot_id=current_parent_id,
                 active_policies=active_policies,
+                llm_router=self._llm_router,
             )
 
             if self._on_node_started is not None:
@@ -473,6 +534,8 @@ class DAGRunner:
                         else measured_latency_ms
                     ),
                     retries=ctx.retries,
+                    execution_mode=ctx.execution_mode,
+                    llm_provider=ctx.llm_provider,
                 )
             )
 
@@ -486,7 +549,7 @@ class DAGRunner:
                 parent_snapshot_id=current_parent_id,
                 branch_id=branch_id,
                 branch_kind=branch_kind,
-                model_id=effective_model,
+                model_id=ctx.model_id,
                 status=node_status,
                 tool_call=ctx.tool_call,
                 tool_result=ctx.tool_result,

@@ -305,6 +305,27 @@ export function StateDiffTab({
               {snapshot.model_id}
             </span>
           </div>
+          <div className="col-span-2 flex items-center justify-between gap-2 border border-[var(--line)] bg-[var(--paper)] px-2 py-1">
+            <span className="text-[var(--mute)]">execution</span>
+            <span
+              className={`inline-flex items-center gap-1.5 font-medium ${
+                snapshot.telemetry.execution_mode === "live_llm"
+                  ? "text-[var(--emerald)]"
+                  : "text-[var(--amber)]"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  snapshot.telemetry.execution_mode === "live_llm"
+                    ? "bg-[var(--emerald)]"
+                    : "bg-[var(--amber)]"
+                }`}
+              />
+              {snapshot.telemetry.execution_mode === "live_llm"
+                ? `LIVE LLM · ${snapshot.telemetry.llm_provider ?? "live"}`
+                : `DETERMINISTIC REPLAY · ${snapshot.telemetry.llm_provider ?? "deterministic-fixture"}`}
+            </span>
+          </div>
         </div>
 
         {parentSnapshotId && (

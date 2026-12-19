@@ -372,6 +372,7 @@ async def fork_run_from_snapshot(
             on_node_started=on_node_started,
             on_checkpoint=on_checkpoint,
             on_breaker_tripped=on_breaker_tripped,
+            llm_router=request.app.state.llm_router,
         )
         try:
             fork_result = await runner.fork_from_snapshot(

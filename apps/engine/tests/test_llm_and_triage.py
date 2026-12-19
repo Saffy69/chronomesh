@@ -229,3 +229,64 @@ def test_triage_selects_rewind_depth_and_ranks_strategies() -> None:
     assert plan_root.rewind_depth == 0
     assert plan_root.rewind_snapshot_id == s0.snapshot_id
     assert plan_root.replay_source_node is True
+
+
+@pytest.mark.asyncio
+async def test_coordinator_wires_live_llm_and_records_execution_provenance(
+    tmp_path: pytest.TempPathFactory,
+) -> None:
+    from app.core.healer import SelfHealingCoordinator
+    from app.db.session import DatabaseManager
+    from app.scenarios import get_scenario
+    from app.schemas.healing import ChaosFaultConfig
+
+    db_url = f"sqlite+aiosqlite:///{tmp_path}/live_llm_test.db"
+    db = DatabaseManager(db_url)
+    await db.init_db()
+
+    live_provider = _StubProvider(
+        "gemini",
+        reply="Live Gemini verified duplicate charge refund for ord_98421.",
+    )
+    live_router = MultiModelRouter(
+        primary_model="gemini-2.5-flash",
+        fallback_model="gpt-4o-mini",
+        deterministic_fallback_enabled=True,
+        providers={"gemini": live_provider},
+    )
+    assert live_router.active_mode_summary() == ("live_llm", "gemini", "gemini-2.5-flash")
+
+    replay_router = MultiModelRouter(
+        primary_model="gemini-2.5-flash",
+        fallback_model="gpt-4o-mini",
+        deterministic_fallback_enabled=True,
+        providers={},
+    )
+    assert replay_router.active_mode_summary() == (
+        "deterministic_replay",
+        "deterministic-fixture",
+        "gemini-2.5-flash",
+    )
+
+    scenario = get_scenario("finops_refund")
+    coordinator = SelfHealingCoordinator(db, llm_router=live_router)
+    result = await coordinator.execute_run(
+        scenario.build_workflow(None),
+        initial_memory=dict(scenario.default_initial_memory),
+        initial_messages=[dict(m) for m in scenario.default_initial_messages],
+        chaos_config=ChaosFaultConfig(enabled_faults=[]),
+        breaker=scenario.build_breaker(),
+        oracle=scenario.build_oracle(None),
+        load_active_policies=False,
+    )
+
+    assert len(live_provider.calls) == 2
+    intake_snap = result.main_result.snapshots[0]
+    assert intake_snap.telemetry.execution_mode == "live_llm"
+    assert intake_snap.telemetry.llm_provider == "gemini"
+    assert intake_snap.memory_state["intake_summary"] == (
+        "Live Gemini verified duplicate charge refund for ord_98421."
+    )
+    assert result.main_result.total_telemetry.execution_mode == "live_llm"
+
+    await db.dispose()

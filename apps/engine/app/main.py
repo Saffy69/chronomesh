@@ -64,7 +64,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db_manager = DatabaseManager(runtime_settings.database_url)
         await db_manager.init_db()
         event_bus = EventBus()
-        coordinator = SelfHealingCoordinator(db_manager, event_bus=event_bus)
         rate_limiter = SlidingWindowRateLimiter(
             max_requests=runtime_settings.rate_limit_requests_per_window,
             window_seconds=runtime_settings.rate_limit_window_seconds,
@@ -77,6 +76,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             runtime_settings,
             budget_tracker=budget_tracker,
         )
+        coordinator = SelfHealingCoordinator(
+            db_manager,
+            event_bus=event_bus,
+            llm_router=llm_router,
+        )
+        seed_coordinator = SelfHealingCoordinator(db_manager, event_bus=event_bus)
         background_tasks: set[asyncio.Task[Any]] = set()
         app.state.settings = runtime_settings
         app.state.db = db_manager
@@ -89,7 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.sse_heartbeat_seconds = runtime_settings.sse_heartbeat_seconds
         app.state.started_at = time.monotonic()
         if runtime_settings.seed_showcase_on_startup:
-            await _seed_showcase_if_empty(db_manager, coordinator, event_bus)
+            await _seed_showcase_if_empty(db_manager, seed_coordinator, event_bus)
         try:
             yield
         finally:
@@ -138,7 +143,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         cfg: Settings = request.app.state.settings
         db_manager: DatabaseManager = request.app.state.db
         budget_tracker: DailyTokenBudgetTracker = request.app.state.budget_tracker
+        llm_router: MultiModelRouter = request.app.state.llm_router
         budget_snap = budget_tracker.snapshot()
+        llm_mode, active_provider, active_model = llm_router.active_mode_summary()
         db_ok, journal_mode = await db_manager.check_health()
         uptime = max(0.0, time.monotonic() - float(request.app.state.started_at))
         return HealthResponse(
@@ -155,6 +162,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             daily_budget_remaining_usd=budget_snap.remaining_usd,
             budget_fallback_active=budget_snap.cap_reached,
             rate_limit_enabled=cfg.rate_limit_enabled,
+            llm_mode=llm_mode,
+            active_llm_provider=active_provider,
+            active_llm_model=active_model,
         )
 
     return app

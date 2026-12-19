@@ -114,7 +114,32 @@ def build_finops_refund_workflow(
         currency = str(ctx.memory_state.get("currency", "usd")).lower()
         reason = str(ctx.memory_state.get("reason", "duplicate_charge"))
 
-        ctx.record_usage(input_tokens=180, output_tokens=64, latency_ms=24.0)
+        llm_resp = await ctx.complete_llm(
+            system_instruction=(
+                "You are a concise FinOps claims intake agent. Summarize the normalized refund "
+                "claim in one short plain sentence."
+            ),
+            prompt=(
+                f"Order: {order_id}, Customer: {customer_id}, "
+                f"Amount: {amount} {currency.upper()}, Reason: {reason}."
+            ),
+            max_output_tokens=96,
+            metadata={"scenario_id": SCENARIO_ID, "node_id": "intake_claim"},
+        )
+        if llm_resp is None:
+            ctx.record_usage(input_tokens=180, output_tokens=64, latency_ms=24.0)
+        summary_msg = (
+            llm_resp.content.strip()
+            if (
+                llm_resp is not None
+                and not llm_resp.used_deterministic_fixture
+                and llm_resp.content.strip()
+            )
+            else (
+                f"Normalized refund claim for {order_id} "
+                f"(customer={customer_id}, amount={amount} {currency.upper()})."
+            )
+        )
         return NodeOutput(
             memory_updates={
                 "order_id": order_id,
@@ -123,14 +148,12 @@ def build_finops_refund_workflow(
                 "currency": currency,
                 "reason": reason,
                 "claim_status": "normalized",
+                "intake_summary": summary_msg,
             },
             messages_append=[
                 {
                     "role": "assistant",
-                    "content": (
-                        f"Normalized refund claim for {order_id} "
-                        f"(customer={customer_id}, amount={amount} {currency.upper()})."
-                    ),
+                    "content": summary_msg,
                 }
             ],
         )
@@ -292,16 +315,37 @@ def build_finops_refund_workflow(
         customer_id = str(ctx.memory_state.get("customer_id", "cust_4409"))
         dollars = amount_cents / 100.0
 
-        ctx.record_usage(input_tokens=150, output_tokens=56, latency_ms=19.0)
+        llm_resp = await ctx.complete_llm(
+            system_instruction=(
+                "You are a customer support billing agent. Write a clear, polite one-sentence "
+                "refund confirmation referencing the refund ID and exact dollar amount."
+            ),
+            prompt=(
+                f"Refund ID: {refund_id}, Customer: {customer_id}, Amount: ${dollars:.2f} USD."
+            ),
+            max_output_tokens=96,
+            metadata={"scenario_id": SCENARIO_ID, "node_id": "notify_customer"},
+        )
+        if llm_resp is None:
+            ctx.record_usage(input_tokens=150, output_tokens=56, latency_ms=19.0)
+        receipt_summary = (
+            llm_resp.content.strip()
+            if (
+                llm_resp is not None
+                and not llm_resp.used_deterministic_fixture
+                and llm_resp.content.strip()
+            )
+            else f"Refund {refund_id} of ${dollars:.2f} issued to {customer_id}."
+        )
         return NodeOutput(
             memory_updates={
                 "notification_sent": True,
-                "receipt_summary": f"Refund {refund_id} of ${dollars:.2f} issued to {customer_id}.",
+                "receipt_summary": receipt_summary,
             },
             messages_append=[
                 {
                     "role": "assistant",
-                    "content": f"Sent receipt for {refund_id} (${dollars:.2f}) to {customer_id}.",
+                    "content": receipt_summary,
                 }
             ],
         )

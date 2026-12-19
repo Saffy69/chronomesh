@@ -7,7 +7,7 @@ import json
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx
 
@@ -449,6 +449,23 @@ class MultiModelRouter:
     def budget_tracker(self) -> DailyTokenBudgetTracker | None:
         return self._budget_tracker
 
+    def active_mode_summary(
+        self,
+    ) -> tuple[Literal["live_llm", "deterministic_replay"], str, str]:
+        """Return `(llm_mode, active_provider, active_model)` reflecting live config & budget."""
+        budget_ok = self._budget_tracker is None or self._budget_tracker.can_spend_live()
+        if budget_ok:
+            for model_id in (self._primary_model, self._fallback_model):
+                provider_name = _infer_provider_name(model_id)
+                provider = self._providers.get(provider_name)
+                if provider is not None and provider.is_configured():
+                    return ("live_llm", provider.provider_name, model_id)
+        return (
+            "deterministic_replay",
+            self._fixture_provider.provider_name,
+            self._primary_model,
+        )
+
     async def complete(
         self,
         request: LLMRequest,
@@ -461,8 +478,9 @@ class MultiModelRouter:
         )
         candidate_models = [requested_model]
         secondary = self._primary_model if prefer_fallback else self._fallback_model
-        if secondary not in candidate_models:
-            candidate_models.append(secondary)
+        for candidate in (secondary, self._primary_model, self._fallback_model):
+            if candidate not in candidate_models:
+                candidate_models.append(candidate)
 
         last_error: LLMProviderError | None = None
         budget_exhausted = (

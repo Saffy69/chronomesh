@@ -11,6 +11,7 @@ from uuid import uuid4
 from app.core.breaker import CircuitBreaker
 from app.core.dag_runner import DAGRunner, DAGRunResult, WorkflowProtocol
 from app.core.events import EventBus, make_runner_event_hooks
+from app.core.llm import MultiModelRouter
 from app.core.strategies import RecoveryStrategy, StrategyPatch, default_recovery_strategies
 from app.core.triage import RewindPlan
 from app.db.repository import ControlPlaneRepository
@@ -126,9 +127,11 @@ class CounterfactualForkRunner:
         strategies: Mapping[str, RecoveryStrategy] | None = None,
         primary_model: str = "gemini-2.5-flash",
         fallback_model: str = "gpt-4o-mini",
+        llm_router: MultiModelRouter | None = None,
     ) -> None:
         self._db = db
         self._event_bus = event_bus
+        self._llm_router = llm_router
         self._strategies: dict[str, RecoveryStrategy] = (
             dict(strategies)
             if strategies is not None
@@ -297,6 +300,7 @@ class CounterfactualForkRunner:
             on_node_started=on_node_started,
             on_checkpoint=on_checkpoint,
             on_breaker_tripped=on_breaker_tripped,
+            llm_router=self._llm_router,
         )
 
         mutation = StateMutationRequest(

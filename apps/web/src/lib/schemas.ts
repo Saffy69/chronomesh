@@ -86,12 +86,17 @@ export const StreamEventTypeSchema = z.enum([
 ]);
 export type StreamEventType = z.infer<typeof StreamEventTypeSchema>;
 
+export const ExecutionModeSchema = z.enum(["live_llm", "deterministic_replay"]);
+export type ExecutionMode = z.infer<typeof ExecutionModeSchema>;
+
 export const TelemetryMetricsSchema = z.object({
   input_tokens: z.number().int().nonnegative(),
   output_tokens: z.number().int().nonnegative(),
   cost_usd: z.number().nonnegative(),
   latency_ms: z.number().nonnegative(),
   retries: z.number().int().nonnegative(),
+  execution_mode: ExecutionModeSchema.optional(),
+  llm_provider: z.string().optional(),
 });
 export type TelemetryMetrics = z.infer<typeof TelemetryMetricsSchema>;
 
@@ -270,6 +275,9 @@ export const HealthResponseSchema = z.object({
   daily_budget_remaining_usd: z.number().nonnegative().optional(),
   budget_fallback_active: z.boolean().optional(),
   rate_limit_enabled: z.boolean().optional(),
+  llm_mode: ExecutionModeSchema.optional(),
+  active_llm_provider: z.string().optional(),
+  active_llm_model: z.string().optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 

@@ -86,9 +86,17 @@ export function TelemetryHeader({
           ? "DEGRADED"
           : "ONLINE";
 
+  const isLiveLlm = isOnline && connection.health.llm_mode === "live_llm";
+  const activeProviderLabel = isOnline
+    ? connection.health.active_llm_provider ?? "deterministic-fixture"
+    : "unknown";
+  const activeModelLabel = isOnline
+    ? connection.health.active_llm_model ?? "gemini-2.5-flash"
+    : "gemini-2.5-flash";
+
   const engineTooltip =
     connection.status === "online"
-      ? `${engineUrl}/healthz · SQLite ${connection.health.db_journal_mode.toUpperCase()} · ${connection.health.deterministic_fallback_enabled ? "Deterministic Fallback ON" : "Live LLM Only"} · RTT ${connection.latencyMs}ms · Uptime ${formatUptime(connection.health.uptime_seconds)}`
+      ? `${engineUrl}/healthz · SQLite ${connection.health.db_journal_mode.toUpperCase()} · ${isLiveLlm ? `Live LLM (${activeProviderLabel} / ${activeModelLabel})` : "Deterministic Replay Mode (RecordedFixtureProvider)"} · RTT ${connection.latencyMs}ms · Uptime ${formatUptime(connection.health.uptime_seconds)}`
       : connection.status === "offline"
         ? `${engineUrl}/healthz — ${connection.error}`
         : `Connecting to ${engineUrl}/healthz`;
@@ -237,9 +245,37 @@ export function TelemetryHeader({
         </div>
       </div>
 
-      {/* Right: Actions + Engine Health Status */}
+      {/* Right: Actions + Execution Mode + Engine Health Status */}
       <div className="flex shrink-0 items-center gap-2">
         {rightActionsSlot}
+
+        {isOnline && (
+          <div
+            title={
+              isLiveLlm
+                ? `Live LLM inference active via ${activeProviderLabel} (${activeModelLabel}). Budget remaining: $${(connection.health.daily_budget_remaining_usd ?? 5).toFixed(2)}.`
+                : connection.health.budget_fallback_active
+                  ? "Daily USD budget cap reached — automatically serving Deterministic Replay fixtures."
+                  : "No live LLM API key configured on engine — running in Deterministic Replay mode (set CHRONOMESH_GEMINI_API_KEY or CHRONOMESH_OPENAI_API_KEY for live inference)."
+            }
+            className={`flex items-center gap-1.5 border px-2 py-1 font-mono text-[10px] font-medium tracking-wide ${
+              isLiveLlm
+                ? "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                : "border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isLiveLlm ? "bg-[var(--emerald)]" : "bg-[var(--amber)]"
+              }`}
+            />
+            <span>
+              {isLiveLlm
+                ? `LIVE LLM · ${activeModelLabel}`
+                : "REPLAY MODE"}
+            </span>
+          </div>
+        )}
 
         <div
           title={engineTooltip}

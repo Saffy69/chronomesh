@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -41,3 +41,6 @@ class HealthResponse(BaseModel):
     daily_budget_remaining_usd: float = Field(default=5.0, ge=0.0)
     budget_fallback_active: bool = False
     rate_limit_enabled: bool = True
+    llm_mode: Literal["live_llm", "deterministic_replay"] = "deterministic_replay"
+    active_llm_provider: str = "deterministic-fixture"
+    active_llm_model: str = "gemini-2.5-flash"

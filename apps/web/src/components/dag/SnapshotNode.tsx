@@ -206,12 +206,28 @@ function SnapshotNodeComponent({ data }: NodeProps<SnapshotFlowNode>) {
             )}
             <span className="truncate">{node.agent_role}</span>
           </div>
-          <span
-            title={node.model_id}
-            className="max-w-[114px] shrink-0 truncate border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)]"
-          >
-            {node.model_id}
-          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            <span
+              title={
+                node.telemetry.execution_mode === "live_llm"
+                  ? `Live LLM (${node.telemetry.llm_provider ?? "live"})`
+                  : `Deterministic replay (${node.telemetry.llm_provider ?? "deterministic-fixture"})`
+              }
+              className={`border px-1 py-0.5 font-mono text-[8.5px] font-medium tracking-wider ${
+                node.telemetry.execution_mode === "live_llm"
+                  ? "border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--mute)]"
+              }`}
+            >
+              {node.telemetry.execution_mode === "live_llm" ? "LIVE" : "REPLAY"}
+            </span>
+            <span
+              title={node.model_id}
+              className="max-w-[94px] truncate border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--body)]"
+            >
+              {node.model_id}
+            </span>
+          </div>
         </div>
 
         {breakerEvent && (

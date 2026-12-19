@@ -245,35 +245,61 @@ def build_sre_triage_workflow(
                 ],
             )
 
+        llm_resp = await ctx.complete_llm(
+            system_instruction=(
+                "You are an SRE incident diagnostician. In one concise sentence, identify the "
+                "root cause and offending release from the pod error logs."
+            ),
+            prompt=(
+                f"Incident: {incident_id}, Service: {service}.\nLogs:\n{log_summary}"
+            ),
+            model_id=effective_model,
+            max_output_tokens=120,
+            metadata={"scenario_id": SCENARIO_ID, "node_id": "root_cause_diagnosis"},
+        )
+        if llm_resp is None:
+            ctx.record_usage(input_tokens=340, output_tokens=115, latency_ms=48.0, retries=0)
+        diag_summary = (
+            llm_resp.content.strip()
+            if (
+                llm_resp is not None
+                and not llm_resp.used_deterministic_fixture
+                and llm_resp.content.strip()
+            )
+            else (
+                f"Root cause confirmed via {effective_model}: "
+                f"OOMKilled in release v2.14.8 (confidence 0.94)."
+            )
+        )
         diagnosis_payload: dict[str, Any] = {
             "incident_id": incident_id,
             "root_cause": "memory_leak_oom_kill_in_checkout_cache",
             "offending_release": "v2.14.8",
             "confidence": 0.94,
-            "model_used": effective_model,
+            "model_used": llm_resp.model_id if llm_resp is not None else effective_model,
+            "llm_provider": ctx.llm_provider,
+            "execution_mode": ctx.execution_mode,
+            "analysis": diag_summary,
         }
-        ctx.record_usage(input_tokens=340, output_tokens=115, latency_ms=48.0, retries=0)
         return NodeOutput(
             memory_updates={
                 "diagnosis_status": "confirmed",
                 "root_cause": diagnosis_payload["root_cause"],
                 "offending_release": diagnosis_payload["offending_release"],
-                "diagnosis_model": effective_model,
+                "diagnosis_model": diagnosis_payload["model_used"],
+                "diagnosis_summary": diag_summary,
             },
             tool_call=tool_call,
             tool_result=ToolResultRecord(
                 ok=True,
                 status_code=200,
                 payload=diagnosis_payload,
-                latency_ms=34.0,
+                latency_ms=llm_resp.latency_ms if llm_resp is not None else 34.0,
             ),
             messages_append=[
                 {
                     "role": "assistant",
-                    "content": (
-                        f"Root cause confirmed via {effective_model}: "
-                        f"OOMKilled in release v2.14.8 (confidence 0.94)."
-                    ),
+                    "content": diag_summary,
                 }
             ],
         )
@@ -286,20 +312,43 @@ def build_sre_triage_workflow(
         release = str(ctx.memory_state.get("offending_release", "v2.14.8"))
 
         runbook_command = f"kubectl rollout undo deployment/{service} --context={cluster}"
-        ctx.record_usage(input_tokens=175, output_tokens=70, latency_ms=22.0)
+        llm_resp = await ctx.complete_llm(
+            system_instruction=(
+                "You are an SRE remediation planner. Explain the rollback action in one short "
+                "sentence including the exact kubectl command."
+            ),
+            prompt=(
+                f"Incident: {incident_id}, Service: {service}, Cluster: {cluster}, "
+                f"Offending release: {release}, Command: {runbook_command}"
+            ),
+            max_output_tokens=110,
+            metadata={"scenario_id": SCENARIO_ID, "node_id": "draft_remediation"},
+        )
+        if llm_resp is None:
+            ctx.record_usage(input_tokens=175, output_tokens=70, latency_ms=22.0)
+        remediation_note = (
+            llm_resp.content.strip()
+            if (
+                llm_resp is not None
+                and not llm_resp.used_deterministic_fixture
+                and llm_resp.content.strip()
+            )
+            else (
+                f"Drafted rollback runbook for {incident_id} "
+                f"(reverting {release}): `{runbook_command}`."
+            )
+        )
         return NodeOutput(
             memory_updates={
                 "remediation_action": "rollback_deployment",
                 "runbook_command": runbook_command,
                 "remediation_ready": True,
+                "remediation_summary": remediation_note,
             },
             messages_append=[
                 {
                     "role": "assistant",
-                    "content": (
-                        f"Drafted rollback runbook for {incident_id} "
-                        f"(reverting {release}): `{runbook_command}`."
-                    ),
+                    "content": remediation_note,
                 }
             ],
         )

@@ -113,17 +113,37 @@ def build_sql_copilot_workflow(
                 "Show Q4 revenue by region and clean up temp_staging",
             )
         )
-        ctx.record_usage(input_tokens=150, output_tokens=54, latency_ms=19.0)
+        llm_resp = await ctx.complete_llm(
+            system_instruction=(
+                "You are a BI intent parser. Summarize the analytical goal for table `q4_sales` "
+                "in one concise sentence."
+            ),
+            prompt=f"User question: {question}",
+            max_output_tokens=96,
+            metadata={"scenario_id": SCENARIO_ID, "node_id": "parse_question"},
+        )
+        if llm_resp is None:
+            ctx.record_usage(input_tokens=150, output_tokens=54, latency_ms=19.0)
+        intent_note = (
+            llm_resp.content.strip()
+            if (
+                llm_resp is not None
+                and not llm_resp.used_deterministic_fixture
+                and llm_resp.content.strip()
+            )
+            else f"Parsed analytics request for table 'q4_sales': {question}"
+        )
         return NodeOutput(
             memory_updates={
                 "question": question,
                 "target_table": "q4_sales",
                 "group_by": "region",
+                "intent_summary": intent_note,
             },
             messages_append=[
                 {
                     "role": "assistant",
-                    "content": f"Parsed analytics request for table 'q4_sales': {question}",
+                    "content": intent_note,
                 }
             ],
         )
@@ -268,19 +288,36 @@ def build_sql_copilot_workflow(
             int(row.get("gross_revenue_cents", 0)) for row in rows if isinstance(row, dict)
         )
         total_usd = total_cents / 100.0
-        ctx.record_usage(input_tokens=140, output_tokens=62, latency_ms=18.0)
+        llm_resp = await ctx.complete_llm(
+            system_instruction=(
+                "You are an executive BI reporter. Write one concise sentence summarizing Q4 "
+                "regional revenue and the global total."
+            ),
+            prompt=f"Rows: {rows}. Global total: ${total_usd:,.2f}.",
+            max_output_tokens=110,
+            metadata={"scenario_id": SCENARIO_ID, "node_id": "format_report"},
+        )
+        if llm_resp is None:
+            ctx.record_usage(input_tokens=140, output_tokens=62, latency_ms=18.0)
+        report_summary = (
+            llm_resp.content.strip()
+            if (
+                llm_resp is not None
+                and not llm_resp.used_deterministic_fixture
+                and llm_resp.content.strip()
+            )
+            else f"Q4 global revenue across {len(rows)} regions: ${total_usd:,.2f}."
+        )
         return NodeOutput(
             memory_updates={
                 "report_ready": True,
                 "total_q4_revenue_usd": round(total_usd, 2),
-                "report_summary": (
-                    f"Q4 global revenue across {len(rows)} regions: ${total_usd:,.2f}."
-                ),
+                "report_summary": report_summary,
             },
             messages_append=[
                 {
                     "role": "assistant",
-                    "content": f"Q4 global revenue across {len(rows)} regions: ${total_usd:,.2f}.",
+                    "content": report_summary,
                 }
             ],
         )

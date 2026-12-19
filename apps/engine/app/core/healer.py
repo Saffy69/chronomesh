@@ -11,6 +11,7 @@ from app.core.breaker import CircuitBreaker
 from app.core.dag_runner import DAGRunner, DAGRunResult, WorkflowProtocol
 from app.core.events import EventBus, make_runner_event_hooks
 from app.core.forker import CounterfactualForkRunner, ForkBatchResult
+from app.core.llm import MultiModelRouter
 from app.core.oracle import DeterministicOracle, OracleVerdict
 from app.core.regression import RegressionFixtureExporter
 from app.core.synthesizer import PolicyRegistry, PolicySynthesizer, SynthesizedPolicyResult
@@ -50,11 +51,17 @@ class SelfHealingCoordinator:
         fork_runner: CounterfactualForkRunner | None = None,
         policy_registry: PolicyRegistry | None = None,
         regression_exporter: RegressionFixtureExporter | None = None,
+        llm_router: MultiModelRouter | None = None,
     ) -> None:
         self._db = db
         self._event_bus = event_bus
+        self._llm_router = llm_router
         self._triage = triage or RootCauseTriage()
-        self._fork_runner = fork_runner or CounterfactualForkRunner(db, event_bus=event_bus)
+        self._fork_runner = fork_runner or CounterfactualForkRunner(
+            db,
+            event_bus=event_bus,
+            llm_router=llm_router,
+        )
         self._registry = policy_registry or PolicyRegistry(db, event_bus=event_bus)
         self._synthesizer = PolicySynthesizer(self._registry)
         self._exporter = regression_exporter or RegressionFixtureExporter()
@@ -122,6 +129,7 @@ class SelfHealingCoordinator:
                 on_node_started=on_node_started,
                 on_checkpoint=on_checkpoint,
                 on_breaker_tripped=on_breaker_tripped,
+                llm_router=self._llm_router,
             )
             main_result = await runner.run_workflow(
                 workflow,

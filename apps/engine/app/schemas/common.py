@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -110,7 +110,7 @@ class StreamEventType(StrEnum):
 
 
 class TelemetryMetrics(BaseModel):
-    """Measured token, cost, and latency telemetry for a node or run."""
+    """Measured token, cost, latency, and execution-mode provenance for a node or run."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -119,6 +119,8 @@ class TelemetryMetrics(BaseModel):
     cost_usd: float = Field(default=0.0, ge=0.0)
     latency_ms: float = Field(default=0.0, ge=0.0)
     retries: int = Field(default=0, ge=0)
+    execution_mode: Literal["live_llm", "deterministic_replay"] = "deterministic_replay"
+    llm_provider: str = "deterministic-fixture"
 
 
 class ToolCallRecord(BaseModel):
