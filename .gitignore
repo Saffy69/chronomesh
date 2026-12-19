@@ -33,3 +33,6 @@ apps/web/.vercel/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local rendered demo videos (too large for git)
+demo_videos/

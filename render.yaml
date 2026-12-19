@@ -20,7 +20,9 @@ services:
       - key: CHRONOMESH_DATABASE_URL
         value: sqlite+aiosqlite:///./data/chronomesh.db
       - key: CHRONOMESH_CORS_ORIGINS
-        value: '["http://localhost:3000","https://chronomesh.vercel.app"]'
+        value: '["http://localhost:3000","https://chronomesh-studio.vercel.app","https://chronomesh-ai.vercel.app","https://chronomesh.vercel.app"]'
+      - key: CHRONOMESH_CORS_ORIGIN_REGEX
+        value: ^https://chronomesh(-[a-z0-9-]+)?\.vercel\.app$
       - key: CHRONOMESH_PRIMARY_MODEL
         value: gemini-2.5-flash
       - key: CHRONOMESH_FALLBACK_MODEL

@@ -1,6 +1,7 @@
 # Railway deployment configuration for the ChronoMesh FastAPI Control Plane Engine.
 # Deploy from repo root: Railway detects this manifest and builds apps/engine/Dockerfile.
-# Set CHRONOMESH_CORS_ORIGINS='["https://<your-vercel-app>.vercel.app"]' in Railway Variables.
+# Note: https://chronomesh-studio.vercel.app and https://chronomesh-*.vercel.app are pre-allowed by default.
+# Override CHRONOMESH_CORS_ORIGINS in Railway Variables if you use a custom domain.
 
 [build]
 builder = "DOCKERFILE"

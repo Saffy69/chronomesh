@@ -27,8 +27,14 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     cors_origins: list[str] = Field(
-        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
+        default_factory=lambda: [
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "https://chronomesh-studio.vercel.app",
+            "https://chronomesh.vercel.app",
+        ]
     )
+    cors_origin_regex: str | None = r"^https://chronomesh(-[a-z0-9-]+)?\.vercel\.app$"
 
     # Persistence: SQLite WAL locally, asyncpg PostgreSQL in cloud production
     database_url: str = "sqlite+aiosqlite:///./data/chronomesh.db"

@@ -250,7 +250,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
               onChange={(e) => setJsonText(e.target.value)}
               rows={8}
               spellCheck={false}
-              className={`w-full border bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed text-[var(--ink)] focus:bg-white focus:outline-none ${
+              className={`w-full border bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed text-[var(--ink)] focus:bg-[var(--paper)] focus:outline-none ${
                 parseState.ok
                   ? "border-[var(--line)] focus:border-[var(--cobalt)]"
                   : "border-[var(--crimson)] focus:border-[var(--crimson)]"
@@ -281,7 +281,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                 value={branchLabel}
                 onChange={(e) => setBranchLabel(e.target.value)}
                 placeholder="manual-fork"
-                className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--cobalt)] focus:bg-white focus:outline-none"
+                className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--cobalt)] focus:bg-[var(--paper)] focus:outline-none"
               />
             </div>
 
@@ -296,7 +296,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
                 id="manual-fork-model"
                 value={overrideModelId}
                 onChange={(e) => setOverrideModelId(e.target.value)}
-                className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--cobalt)] focus:bg-white focus:outline-none"
+                className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--cobalt)] focus:bg-[var(--paper)] focus:outline-none"
               >
                 {MODEL_OVERRIDE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -321,7 +321,7 @@ function ManualForkEditorInner({ snapshot }: { snapshot: StateSnapshot }) {
               value={overrideInstruction}
               onChange={(e) => setOverrideInstruction(e.target.value)}
               placeholder="e.g. Enforce strict amount_cents integer schema..."
-              className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--cobalt)] focus:bg-white focus:outline-none"
+              className="w-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--cobalt)] focus:bg-[var(--paper)] focus:outline-none"
             />
           </div>
 
